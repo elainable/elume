@@ -11,6 +11,7 @@ engine-input.workspace = true
 engine-luau.workspace = true
 engine-platform.workspace = true
 engine-render.workspace = true
+pollster.workspace = true
 
 [workspace]
 resolver = "3"
@@ -38,5 +39,6 @@ engine-platform = { path = "engine_platform" }
 engine-render = { path = "engine_render" }
 
 mlua = { version = "0.12.3", features = ["luau"] }
+pollster = "1.0.3"
 wgpu = "31.0.1"
 winit = "0.30.13"
