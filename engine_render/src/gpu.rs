@@ -7,9 +7,12 @@ use wgpu::{
 use winit::window::Window;
 
 use crate::gpu::gpu_error::GPUError;
+use crate::gpu::gpu_rect::RectPipeline;
 
+pub mod gpu_draw;
 pub mod gpu_error;
 pub mod gpu_frame;
+pub mod gpu_rect;
 pub mod gpu_resize;
 
 pub struct GPU {
@@ -18,6 +21,7 @@ pub struct GPU {
     surface_config: SurfaceConfiguration,
     device: Device,
     queue: Queue,
+    rect: RectPipeline,
 }
 
 impl GPU {
@@ -54,12 +58,14 @@ impl GPU {
 
         surface_config.present_mode = PresentMode::AutoVsync;
 
+        let rect = RectPipeline::new(&device, surface_config.format);
         let gpu = Self {
             instance,
             surface,
             surface_config,
             device,
             queue,
+            rect,
         };
 
         gpu.configure();
