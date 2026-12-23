@@ -6,3 +6,4 @@ edition.workspace = true
 [dependencies]
 engine-core.workspace = true
 wgpu.workspace = true
+winit.workspace = true
