@@ -1,0 +1,42 @@
+[package]
+name = "elume"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+engine-asset.workspace = true
+engine-audio.workspace = true
+engine-core.workspace = true
+engine-input.workspace = true
+engine-luau.workspace = true
+engine-platform.workspace = true
+engine-render.workspace = true
+
+[workspace]
+resolver = "3"
+members = [
+    "engine_asset",
+    "engine_audio",
+    "engine_core",
+    "engine_input",
+    "engine_luau",
+    "engine_platform",
+    "engine_render",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+
+[workspace.dependencies]
+engine-asset = { path = "engine_asset" }
+engine-audio = { path = "engine_audio" }
+engine-core = { path = "engine_core" }
+engine-input = { path = "engine_input" }
+engine-luau = { path = "engine_luau" }
+engine-platform = { path = "engine_platform" }
+engine-render = { path = "engine_render" }
+
+mlua = { version = "0.12.3", features = ["luau"] }
+wgpu = "31.0.1"
+winit = "0.30.13"
