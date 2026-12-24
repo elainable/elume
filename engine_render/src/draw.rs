@@ -2,10 +2,11 @@ use std::collections::BTreeMap;
 
 use engine_common::color::Color;
 
-use crate::renderer::renderer_quad::{Quad, QuadDraw};
+use crate::draw::draw_quad::{Quad, QuadDraw};
 
 pub mod draw_circle;
 pub mod draw_line;
+pub mod draw_quad;
 pub mod draw_rect;
 pub mod draw_sprite;
 

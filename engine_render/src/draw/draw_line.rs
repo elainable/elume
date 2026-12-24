@@ -1,7 +1,7 @@
 use engine_common::color::Color;
 use engine_common::vector::Vec2;
 
-use crate::renderer::renderer_quad::{Quad, QuadDraw};
+use crate::draw::draw_quad::{Quad, QuadDraw};
 
 /// 두 점을 잇는 선. 끝은 각지게 잘린다.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]

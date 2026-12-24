@@ -3,7 +3,7 @@ use std::mem::size_of;
 use bytemuck::{Pod, Zeroable};
 use wgpu::{VertexAttribute, VertexBufferLayout, VertexStepMode};
 
-use crate::renderer::renderer_quad::Quad;
+use crate::draw::draw_quad::Quad;
 
 #[repr(C)]
 #[derive(Clone, Copy, Pod, Zeroable)]

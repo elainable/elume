@@ -1,6 +1,6 @@
 use std::ops::Range;
 
-use crate::renderer::renderer_quad::Quad;
+use crate::draw::draw_quad::Quad;
 use crate::texture::TextureId;
 
 pub struct QuadBatch {

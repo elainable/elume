@@ -8,12 +8,12 @@ use crate::draw::DrawList;
 use crate::gpu::Gpu;
 use crate::gpu::gpu_error::GpuError;
 use crate::gpu::gpu_frame::Frame;
-use crate::renderer::renderer_quad::quad_pipeline::QuadPipeline;
+use crate::renderer::renderer_quad::QuadPipeline;
 use crate::renderer::renderer_texture::TextureStore;
 use crate::texture::TextureId;
 
-pub mod renderer_quad;
-pub mod renderer_texture;
+pub(crate) mod renderer_quad;
+pub(crate) mod renderer_texture;
 
 /// 창 하나에 [`DrawList`]를 그린다.
 pub struct Renderer {

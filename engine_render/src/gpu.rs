@@ -8,14 +8,14 @@ use winit::window::Window;
 
 use crate::gpu::gpu_error::GpuError;
 
-pub mod gpu_buffer;
+pub(crate) mod gpu_buffer;
 pub mod gpu_error;
-pub mod gpu_frame;
-pub mod gpu_pipeline;
-pub mod gpu_resize;
-pub mod gpu_texture;
+pub(crate) mod gpu_frame;
+pub(crate) mod gpu_pipeline;
+pub(crate) mod gpu_surface;
+pub(crate) mod gpu_texture;
 
-pub struct Gpu {
+pub(crate) struct Gpu {
     instance: Instance,
     surface: Surface<'static>,
     pub(crate) surface_config: SurfaceConfiguration,

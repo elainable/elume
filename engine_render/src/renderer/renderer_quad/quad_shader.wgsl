@@ -31,14 +31,17 @@ struct Fragment {
 @group(1) @binding(0) var texture: texture_2d<f32>;
 @group(1) @binding(1) var texture_sampler: sampler;
 
+fn rotate(v: vec2<f32>, angle: f32) -> vec2<f32> {
+    let c = cos(angle);
+    let s = sin(angle);
+    return vec2(v.x * c - v.y * s, v.x * s + v.y * c);
+}
+
 @vertex
 fn vs_main(@builtin(vertex_index) index: u32, quad: Instance) -> Fragment {
     let corner = CORNERS[index];
     let offset = (corner - 0.5) * quad.size;
-    let c = cos(quad.rotation);
-    let s = sin(quad.rotation);
-    let rotated = vec2(offset.x * c - offset.y * s, offset.x * s + offset.y * c);
-    let pixel = quad.position + quad.size * 0.5 + rotated;
+    let pixel = quad.position + quad.size * 0.5 + rotate(offset, quad.rotation);
     let ndc = pixel / screen.size * 2.0 - 1.0;
 
     var out: Fragment;

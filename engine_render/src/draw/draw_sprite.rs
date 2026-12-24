@@ -1,7 +1,7 @@
 use engine_common::color::Color;
 use engine_common::vector::Vec2;
 
-use crate::renderer::renderer_quad::{Quad, QuadDraw};
+use crate::draw::draw_quad::{Quad, QuadDraw};
 use crate::texture::TextureId;
 
 /// 텍스처를 그린 사각형.
