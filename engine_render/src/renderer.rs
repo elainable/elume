@@ -54,7 +54,8 @@ impl Renderer {
             return Ok(());
         };
 
-        self.quad.upload(&self.gpu, self.screen_size(), &list.quads);
+        self.quad
+            .upload(&self.gpu, self.screen_size(), &list.quads());
 
         self.gpu.render_pass(frame, list.background, |pass| {
             self.quad.draw(pass, &self.textures);
