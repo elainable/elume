@@ -1,8 +1,0 @@
-[package]
-name = "engine-luau"
-version.workspace = true
-edition.workspace = true
-
-[dependencies]
-engine-core.workspace = true
-mlua.workspace = true

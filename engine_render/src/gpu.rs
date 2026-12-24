@@ -6,26 +6,25 @@ use wgpu::{
 };
 use winit::window::Window;
 
-use crate::gpu::gpu_error::GPUError;
-use crate::gpu::gpu_rect::RectPipeline;
+use crate::gpu::gpu_error::GpuError;
 
-pub mod gpu_draw;
+pub mod gpu_buffer;
 pub mod gpu_error;
 pub mod gpu_frame;
-pub mod gpu_rect;
+pub mod gpu_pipeline;
 pub mod gpu_resize;
+pub mod gpu_texture;
 
-pub struct GPU {
+pub struct Gpu {
     instance: Instance,
     surface: Surface<'static>,
-    surface_config: SurfaceConfiguration,
-    device: Device,
-    queue: Queue,
-    rect: RectPipeline,
+    pub(crate) surface_config: SurfaceConfiguration,
+    pub(crate) device: Device,
+    pub(crate) queue: Queue,
 }
 
-impl GPU {
-    pub async fn new(window: Arc<Window>) -> Result<Self, GPUError> {
+impl Gpu {
+    pub async fn new(window: Arc<Window>) -> Result<Self, GpuError> {
         let size = window.inner_size();
         let instance =
             Instance::new(InstanceDescriptor::new_with_display_handle(
@@ -45,7 +44,7 @@ impl GPU {
 
         let mut surface_config = surface
             .get_default_config(&adapter, size.width, size.height)
-            .ok_or(GPUError::UnsupportedSurface)?;
+            .ok_or(GpuError::UnsupportedSurface)?;
 
         if let Some(format) = surface
             .get_capabilities(&adapter)
@@ -58,14 +57,12 @@ impl GPU {
 
         surface_config.present_mode = PresentMode::AutoVsync;
 
-        let rect = RectPipeline::new(&device, surface_config.format);
         let gpu = Self {
             instance,
             surface,
             surface_config,
             device,
             queue,
-            rect,
         };
 
         gpu.configure();

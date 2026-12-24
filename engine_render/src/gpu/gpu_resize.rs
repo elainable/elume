@@ -1,10 +1,25 @@
-use crate::gpu::GPU;
+use std::sync::Arc;
 
-impl GPU {
+use winit::window::Window;
+
+use crate::gpu::Gpu;
+use crate::gpu::gpu_error::GpuError;
+
+impl Gpu {
     pub fn resize(&mut self, width: u32, height: u32) {
         self.surface_config.width = width;
         self.surface_config.height = height;
         self.configure();
+    }
+
+    pub fn recreate_surface(
+        &mut self,
+        window: Arc<Window>,
+    ) -> Result<(), GpuError> {
+        self.surface = self.instance.create_surface(window)?;
+        self.configure();
+
+        Ok(())
     }
 
     pub(super) fn has_size(&self) -> bool {

@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 
 [dependencies]
-engine-core.workspace = true
+bytemuck.workspace = true
+engine-common.workspace = true
 wgpu.workspace = true
 winit.workspace = true

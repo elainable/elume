@@ -1,16 +1,22 @@
-use wgpu::{CurrentSurfaceTexture, SurfaceTexture, TextureView};
+use wgpu::{
+    Color as ClearColor, CurrentSurfaceTexture, LoadOp, Operations, RenderPass,
+    RenderPassColorAttachment, RenderPassDescriptor, StoreOp, SurfaceTexture,
+    TextureView,
+};
 
-use crate::gpu::GPU;
-use crate::gpu::gpu_error::GPUError;
+use engine_common::color::Color;
+
+use crate::gpu::Gpu;
+use crate::gpu::gpu_error::GpuError;
 
 pub struct Frame {
-    pub texture_view: TextureView,
+    texture_view: TextureView,
     surface_texture: SurfaceTexture,
     reconfigure: bool,
 }
 
-impl GPU {
-    pub fn frame(&self) -> Result<Option<Frame>, GPUError> {
+impl Gpu {
+    pub fn frame(&self) -> Result<Option<Frame>, GpuError> {
         if !self.has_size() {
             return Ok(None);
         }
@@ -29,9 +35,9 @@ impl GPU {
                 self.configure();
                 return Ok(None);
             }
-            CurrentSurfaceTexture::Lost => return Err(GPUError::SurfaceLost),
+            CurrentSurfaceTexture::Lost => return Err(GpuError::SurfaceLost),
             CurrentSurfaceTexture::Validation => {
-                return Err(GPUError::Validation);
+                return Err(GpuError::Validation);
             }
         };
 
@@ -45,7 +51,38 @@ impl GPU {
         }))
     }
 
-    pub fn present(&self, frame: Frame) {
+    pub fn render_pass(
+        &self,
+        frame: Frame,
+        background: Color,
+        draw: impl FnOnce(&mut RenderPass),
+    ) {
+        let [r, g, b, a] = background.linear().map(f64::from);
+        let mut encoder =
+            self.device.create_command_encoder(&Default::default());
+
+        {
+            let mut pass = encoder.begin_render_pass(&RenderPassDescriptor {
+                color_attachments: &[Some(RenderPassColorAttachment {
+                    view: &frame.texture_view,
+                    depth_slice: None,
+                    resolve_target: None,
+                    ops: Operations {
+                        load: LoadOp::Clear(ClearColor { r, g, b, a }),
+                        store: StoreOp::Store,
+                    },
+                })],
+                ..Default::default()
+            });
+
+            draw(&mut pass);
+        }
+
+        self.queue.submit([encoder.finish()]);
+        self.present(frame);
+    }
+
+    fn present(&self, frame: Frame) {
         let reconfigure = frame.reconfigure;
 
         self.queue.present(frame.surface_texture);

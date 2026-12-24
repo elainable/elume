@@ -1,7 +1,6 @@
 [package]
-name = "engine-asset"
+name = "engine-common"
 version.workspace = true
 edition.workspace = true
 
 [dependencies]
-engine-core.workspace = true

@@ -4,11 +4,7 @@ version.workspace = true
 edition.workspace = true
 
 [dependencies]
-engine-asset.workspace = true
-engine-audio.workspace = true
-engine-core.workspace = true
-engine-input.workspace = true
-engine-luau.workspace = true
+engine-common.workspace = true
 engine-platform.workspace = true
 engine-render.workspace = true
 pollster.workspace = true
@@ -16,11 +12,7 @@ pollster.workspace = true
 [workspace]
 resolver = "3"
 members = [
-    "engine_asset",
-    "engine_audio",
-    "engine_core",
-    "engine_input",
-    "engine_luau",
+    "engine_common",
     "engine_platform",
     "engine_render",
 ]
@@ -30,15 +22,11 @@ version = "0.1.0"
 edition = "2024"
 
 [workspace.dependencies]
-engine-asset = { path = "engine_asset" }
-engine-audio = { path = "engine_audio" }
-engine-core = { path = "engine_core" }
-engine-input = { path = "engine_input" }
-engine-luau = { path = "engine_luau" }
+engine-common = { path = "engine_common" }
 engine-platform = { path = "engine_platform" }
 engine-render = { path = "engine_render" }
 
-mlua = { version = "0.12.3", features = ["luau"] }
+bytemuck = { version = "1.25.2", features = ["derive"] }
 pollster = "1.0.3"
 wgpu = "31.0.1"
 winit = "0.30.13"
