@@ -2,6 +2,7 @@ use std::fmt;
 
 use wgpu::{CreateSurfaceError, RequestAdapterError, RequestDeviceError};
 
+/// GPU 연결이나 프레임 얻기 실패. `Display`로 메시지를 낼 수 있다.
 #[derive(Debug)]
 pub enum GpuError {
     CreateSurface(CreateSurfaceError),

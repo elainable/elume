@@ -1,8 +1,10 @@
+//! render만 띄워 보는 실행 파일: 도형과 스프라이트를 그리는 임시 장면.
+
 use std::sync::Arc;
 
 use engine_common::color::Color;
 use engine_common::vector::Vec2;
-use engine_platform::platform::{App, Window};
+use engine_platform::platform::{self, App, Window};
 use engine_render::draw::DrawList;
 use engine_render::draw::draw_circle::Circle;
 use engine_render::draw::draw_line::Line;
@@ -11,15 +13,15 @@ use engine_render::draw::draw_sprite::Sprite;
 use engine_render::renderer::Renderer;
 use engine_render::texture::TextureId;
 
-pub struct Elume {
+struct Preview {
     renderer: Option<Renderer>,
     draw_list: DrawList,
     time: f32,
     checker: Option<TextureId>,
 }
 
-impl Elume {
-    pub fn new() -> Self {
+impl Preview {
+    fn new() -> Self {
         Self {
             renderer: None,
             draw_list: DrawList::new(),
@@ -29,7 +31,7 @@ impl Elume {
     }
 }
 
-impl App for Elume {
+impl App for Preview {
     fn start(&mut self, window: Arc<Window>) {
         let mut renderer = match pollster::block_on(Renderer::new(window)) {
             Ok(renderer) => renderer,
@@ -58,7 +60,7 @@ impl App for Elume {
     }
 }
 
-impl Elume {
+impl Preview {
     fn scene(&mut self) {
         let list = &mut self.draw_list;
 
@@ -117,4 +119,10 @@ fn checker(n: u32) -> Vec<u8> {
     }
 
     rgba
+}
+
+fn main() {
+    if let Err(e) = platform::run("engine-render", Preview::new()) {
+        eprintln!("{e}");
+    }
 }

@@ -353,12 +353,6 @@ checksum = "d8b14ccef22fc6f5a8f4d7d768562a182c04ce9a3b3157b91390b52ddfdf1a76"
 [[package]]
 name = "elume"
 version = "0.1.0"
-dependencies = [
- "engine-common",
- "engine-platform",
- "engine-render",
- "pollster",
-]
 
 [[package]]
 name = "engine-common"
@@ -377,6 +371,8 @@ version = "0.1.0"
 dependencies = [
  "bytemuck",
  "engine-common",
+ "engine-platform",
+ "pollster",
  "wgpu",
  "winit",
 ]

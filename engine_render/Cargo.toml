@@ -6,5 +6,7 @@ edition.workspace = true
 [dependencies]
 bytemuck.workspace = true
 engine-common.workspace = true
+engine-platform.workspace = true
+pollster.workspace = true
 wgpu.workspace = true
 winit.workspace = true

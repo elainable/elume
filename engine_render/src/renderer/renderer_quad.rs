@@ -41,6 +41,7 @@ impl Quad {
     }
 }
 
+/// [`DrawList::push`](crate::draw::DrawList::push)에 넣을 수 있는 것. 자기를 quad로 바꿔 `out`에 쌓는다.
 pub trait QuadDraw {
     fn quads(&self, out: &mut Vec<Quad>);
 }

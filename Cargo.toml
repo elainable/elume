@@ -4,10 +4,6 @@ version.workspace = true
 edition.workspace = true
 
 [dependencies]
-engine-common.workspace = true
-engine-platform.workspace = true
-engine-render.workspace = true
-pollster.workspace = true
 
 [workspace]
 resolver = "3"
@@ -24,7 +20,6 @@ edition = "2024"
 [workspace.dependencies]
 engine-common = { path = "engine_common" }
 engine-platform = { path = "engine_platform" }
-engine-render = { path = "engine_render" }
 
 bytemuck = { version = "1.25.2", features = ["derive"] }
 pollster = "1.0.3"
