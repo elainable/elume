@@ -143,3 +143,7 @@ cargo run -p engine-render
 | `engine_render` | wgpu renderer |
 
 API docs: `cargo doc --workspace --no-deps --open`.
+
+## License
+
+[Apache-2.0](LICENSE)
