@@ -14,6 +14,8 @@ pub struct Rect {
     pub rotation: f32,
     /// sRGB
     pub color: Color,
+    /// Corner radius, logical pixels
+    pub radius: f32,
 }
 
 impl QuadDraw for Rect {
@@ -21,6 +23,7 @@ impl QuadDraw for Rect {
         out.push(Quad {
             rotation: self.rotation,
             color: self.color.linear(),
+            radius: self.radius,
             ..Quad::new(self.position, self.size)
         });
     }

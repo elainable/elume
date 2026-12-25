@@ -3,6 +3,7 @@ use std::mem::size_of;
 use bytemuck::{Pod, Zeroable};
 use wgpu::{VertexAttribute, VertexBufferLayout, VertexStepMode};
 
+use crate::draw::draw_clip::Clip;
 use crate::draw::draw_quad::Quad;
 
 #[repr(C)]
@@ -15,10 +16,12 @@ pub struct QuadInstance {
     color: [f32; 4],
     rotation: f32,
     shape: u32,
+    radius: f32,
+    clip: [f32; 4],
 }
 
 impl QuadInstance {
-    const ATTRIBUTES: [VertexAttribute; 7] = wgpu::vertex_attr_array![
+    const ATTRIBUTES: [VertexAttribute; 9] = wgpu::vertex_attr_array![
         0 => Float32x2,
         1 => Float32x2,
         2 => Float32x2,
@@ -26,6 +29,8 @@ impl QuadInstance {
         4 => Float32x4,
         5 => Float32,
         6 => Uint32,
+        7 => Float32,
+        8 => Float32x4,
     ];
 
     pub fn layout() -> VertexBufferLayout<'static> {
@@ -47,6 +52,16 @@ impl From<&Quad> for QuadInstance {
             color: quad.color,
             rotation: quad.rotation,
             shape: quad.shape as u32,
+            radius: quad.radius,
+            clip: quad.clip.map_or(UNCLIPPED, bounds),
         }
     }
+}
+
+const UNCLIPPED: [f32; 4] = [f32::MIN, f32::MIN, f32::MAX, f32::MAX];
+
+fn bounds(clip: Clip) -> [f32; 4] {
+    let end = clip.position + clip.size;
+
+    [clip.position.x, clip.position.y, end.x, end.y]
 }

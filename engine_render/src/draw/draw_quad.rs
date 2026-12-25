@@ -1,5 +1,6 @@
 use engine_common::vector::Vec2;
 
+use crate::draw::draw_clip::Clip;
 use crate::texture::TextureId;
 
 /// The basic drawing unit: one rectangle on screen and how to fill it.
@@ -19,6 +20,9 @@ pub struct Quad {
     /// Fraction of the texture, 0..1
     pub uv_size: Vec2,
     pub shape: QuadShape,
+    /// Corner radius of a `Rect` shape, logical pixels
+    pub radius: f32,
+    pub clip: Option<Clip>,
 }
 
 /// The shape that fills a quad.
@@ -40,6 +44,8 @@ impl Quad {
             uv_position: Vec2::new(0.0, 0.0),
             uv_size: Vec2::new(1.0, 1.0),
             shape: QuadShape::Rect,
+            radius: 0.0,
+            clip: None,
         }
     }
 }

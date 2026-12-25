@@ -3,12 +3,15 @@ use mlua::{Lua, Table};
 use engine_common::color::Color;
 use engine_common::vector::Vec2;
 use engine_render::draw::draw_circle::Circle;
+use engine_render::draw::draw_clip::Clip;
 use engine_render::draw::draw_line::Line;
 use engine_render::draw::draw_rect::Rect;
 
 use crate::elume::elume_state::{Shared, function};
 
 type Rgba = (f32, f32, f32, Option<f32>);
+type RectArgs = (f32, f32, f32, f32, Option<f32>, Option<f32>);
+type ClipArgs = (Option<f32>, Option<f32>, Option<f32>, Option<f32>);
 
 pub fn module(lua: &Lua, state: &Shared) -> mlua::Result<Table> {
     let gfx = lua.create_table()?;
@@ -35,22 +38,37 @@ pub fn module(lua: &Lua, state: &Shared) -> mlua::Result<Table> {
         })?,
     )?;
     gfx.set(
-        "rect",
-        function(
-            lua,
-            state,
-            |s, (x, y, w, h, rotation): (f32, f32, f32, f32, Option<f32>)| {
-                let color = s.color;
-
-                s.draw_list.push(Rect {
+        "clip",
+        function(lua, state, |s, args: ClipArgs| {
+            s.draw_list.clip = match args {
+                (Some(x), Some(y), Some(w), Some(h)) => Some(Clip {
                     position: Vec2::new(x, y),
                     size: Vec2::new(w, h),
-                    rotation: rotation.unwrap_or(0.0),
-                    color,
-                });
-                Ok(())
-            },
-        )?,
+                }),
+                (None, None, None, None) => None,
+                _ => {
+                    return Err(mlua::Error::runtime(
+                        "gfx.clip takes x, y, w and h, or nothing",
+                    ));
+                }
+            };
+            Ok(())
+        })?,
+    )?;
+    gfx.set(
+        "rect",
+        function(lua, state, |s, (x, y, w, h, rotation, radius): RectArgs| {
+            let color = s.color;
+
+            s.draw_list.push(Rect {
+                position: Vec2::new(x, y),
+                size: Vec2::new(w, h),
+                rotation: rotation.unwrap_or(0.0),
+                color,
+                radius: radius.unwrap_or(0.0),
+            });
+            Ok(())
+        })?,
     )?;
     gfx.set(
         "circle",

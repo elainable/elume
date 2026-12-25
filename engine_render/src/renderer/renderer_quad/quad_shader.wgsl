@@ -1,3 +1,4 @@
+const SHAPE_RECT: u32 = 0u;
 const SHAPE_ELLIPSE: u32 = 1u;
 
 const CORNERS = array<vec2<f32>, 6>(
@@ -17,6 +18,8 @@ struct Instance {
     @location(4) color: vec4<f32>,
     @location(5) rotation: f32,
     @location(6) shape: u32,
+    @location(7) radius: f32,
+    @location(8) clip: vec4<f32>,
 };
 
 struct Fragment {
@@ -25,11 +28,21 @@ struct Fragment {
     @location(1) color: vec4<f32>,
     @location(2) local: vec2<f32>,
     @location(3) @interpolate(flat) shape: u32,
+    @location(4) pixel: vec2<f32>,
+    @location(5) @interpolate(flat) size: vec2<f32>,
+    @location(6) @interpolate(flat) radius: f32,
+    @location(7) @interpolate(flat) bounds: vec4<f32>,
 };
 
 @group(0) @binding(0) var<uniform> screen: Screen;
 @group(1) @binding(0) var texture: texture_2d<f32>;
 @group(1) @binding(1) var texture_sampler: sampler;
+
+fn rounded_distance(p: vec2<f32>, half: vec2<f32>, radius: f32) -> f32 {
+    let r = min(radius, min(half.x, half.y));
+    let q = abs(p) - half + r;
+    return length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0) - r;
+}
 
 fn rotate(v: vec2<f32>, angle: f32) -> vec2<f32> {
     let c = cos(angle);
@@ -50,6 +63,10 @@ fn vs_main(@builtin(vertex_index) index: u32, quad: Instance) -> Fragment {
     out.color = quad.color;
     out.local = corner;
     out.shape = quad.shape;
+    out.pixel = pixel;
+    out.size = quad.size;
+    out.radius = quad.radius;
+    out.bounds = quad.clip;
     return out;
 }
 
@@ -61,6 +78,14 @@ fn fs_main(in: Fragment) -> @location(0) vec4<f32> {
     let edge = fwidth(distance);
     let ellipse = 1.0 - smoothstep(1.0 - edge, 1.0, distance);
 
+    let half = in.size * 0.5;
+    let rounded_edge = rounded_distance((in.local - 0.5) * in.size, half, in.radius);
+    let rounded = clamp(0.5 - rounded_edge / fwidth(rounded_edge), 0.0, 1.0);
+
+    let inside = all(in.pixel >= in.bounds.xy) && all(in.pixel < in.bounds.zw);
+
     color.a *= select(1.0, ellipse, in.shape == SHAPE_ELLIPSE);
+    color.a *= select(1.0, rounded, in.shape == SHAPE_RECT && in.radius > 0.0);
+    color.a *= select(0.0, 1.0, inside);
     return color;
 }

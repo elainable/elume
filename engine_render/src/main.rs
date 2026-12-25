@@ -8,6 +8,7 @@ use engine_platform::platform::platform_input::Key;
 use engine_platform::platform::{self, App, Platform};
 use engine_render::draw::DrawList;
 use engine_render::draw::draw_circle::Circle;
+use engine_render::draw::draw_clip::Clip;
 use engine_render::draw::draw_line::Line;
 use engine_render::draw::draw_rect::Rect;
 use engine_render::draw::draw_sprite::Sprite;
@@ -105,6 +106,7 @@ impl Preview {
             position: Vec2::new(100.0, 100.0),
             size: Vec2::new(200.0, 120.0),
             color: Color::rgb(0.9, 0.3, 0.4),
+            radius: 24.0,
             ..Default::default()
         });
         list.push(Rect {
@@ -119,6 +121,22 @@ impl Preview {
             thickness: 4.0,
             color: Color::WHITE,
         });
+        list.clip = Some(Clip {
+            position: Vec2::new(600.0, 300.0),
+            size: Vec2::new(200.0, 150.0),
+        });
+        list.push(Rect {
+            position: Vec2::new(600.0, 300.0),
+            size: Vec2::new(200.0, 150.0),
+            color: Color::rgb(0.2, 0.2, 0.25),
+            ..Default::default()
+        });
+        list.push(Circle {
+            center: Vec2::new(700.0 + time.sin() * 120.0, 375.0),
+            radius: 50.0,
+            color: Color::rgb(1.0, 0.8, 0.3),
+        });
+        list.clip = None;
         list.push(Circle {
             center: platform.input.mouse,
             radius: 60.0,

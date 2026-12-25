@@ -35,15 +35,27 @@ function gfx.color(r: number, g: number, b: number, a: number?) end
 function gfx.layer(layer: number) end
 
 --[=[
-	Draws a rectangle.
+	Hides what is drawn after it outside a rectangle. Call it with nothing to stop.
+	Clips do not nest: a new one replaces the last.
+
+	@param x number? -- left
+	@param y number? -- top
+	@param width number?
+	@param height number?
+]=]
+function gfx.clip(x: number?, y: number?, width: number?, height: number?) end
+
+--[=[
+	Draws a rectangle, with rounded corners if `radius` is given.
 
 	@param x number -- left before rotation
 	@param y number -- top before rotation
 	@param width number
 	@param height number
 	@param rotation number? -- clockwise around the center, radians
+	@param radius number? -- corner radius, defaults to 0
 ]=]
-function gfx.rect(x: number, y: number, width: number, height: number, rotation: number?) end
+function gfx.rect(x: number, y: number, width: number, height: number, rotation: number?, radius: number?) end
 
 --[=[
 	Draws a circle with a one pixel soft edge.
