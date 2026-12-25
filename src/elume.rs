@@ -11,6 +11,7 @@ use engine_render::renderer::Renderer;
 use crate::elume::elume_config::ElumeConfig;
 use crate::elume::elume_error::ElumeError;
 use crate::elume::elume_require::ElumeRequire;
+use crate::elume::elume_scheduler::ElumeScheduler;
 use crate::elume::elume_state::{ElumeState, Shared};
 
 mod elume_config;
@@ -18,6 +19,7 @@ mod elume_error;
 mod elume_gfx;
 mod elume_input;
 mod elume_require;
+mod elume_scheduler;
 mod elume_state;
 mod elume_time;
 mod elume_window;
@@ -26,7 +28,8 @@ pub struct Elume {
     pub config: ElumeConfig,
     pub error: Option<ElumeError>,
     _lua: Lua,
-    thread: Thread,
+    scheduler: ElumeScheduler,
+    main: Thread,
     state: Shared,
     renderer: Option<Renderer>,
 }
@@ -36,18 +39,20 @@ impl Elume {
         let lua = Lua::new();
         let config = ElumeConfig::load(&lua, path)?;
         let state = Rc::new(RefCell::new(ElumeState::default()));
-        let require = ElumeRequire::new(modules(&lua, &state)?);
+        let scheduler = ElumeScheduler::new(&lua)?;
+        let require = ElumeRequire::new(modules(&lua, &state, &scheduler)?);
 
         lua.globals()
             .set("require", lua.create_require_function(require)?)?;
 
-        let thread = lua.create_thread(entry(&lua, &config.main)?)?;
+        let main = scheduler.main(entry(&lua, &config.main)?)?;
 
         Ok(Self {
             config,
             error: None,
             _lua: lua,
-            thread,
+            scheduler,
+            main,
             state,
             renderer: None,
         })
@@ -56,12 +61,14 @@ impl Elume {
     fn step(&mut self, platform: &mut Platform) -> Result<(), ElumeError> {
         self.state.borrow_mut().lend(platform);
 
-        let result = self.thread.resume::<()>(platform.time.delta);
+        let result = self
+            .scheduler
+            .step(platform.time.delta, platform.time.elapsed);
 
         self.state.borrow_mut().give_back(platform);
         result?;
 
-        if self.thread.status() != ThreadStatus::Resumable {
+        if self.main.status() != ThreadStatus::Resumable {
             platform.exit();
         }
 
@@ -114,12 +121,20 @@ fn entry(lua: &Lua, file: &Path) -> Result<Function, ElumeError> {
     Ok(lua.load(file).into_function()?)
 }
 
-fn modules(lua: &Lua, state: &Shared) -> mlua::Result<Table> {
+fn modules(
+    lua: &Lua,
+    state: &Shared,
+    scheduler: &ElumeScheduler,
+) -> mlua::Result<Table> {
     let modules = lua.create_table()?;
 
     modules.set("gfx", elume_gfx::module(lua, state)?)?;
     modules.set("input", elume_input::module(lua, state)?)?;
-    modules.set("time", elume_time::module(lua, state)?)?;
+    modules.set("task", scheduler.task.clone())?;
+    modules.set(
+        "time",
+        elume_time::module(lua, state, scheduler.frame.clone())?,
+    )?;
     modules.set("window", elume_window::module(lua, state)?)?;
 
     Ok(modules)

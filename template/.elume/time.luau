@@ -9,7 +9,7 @@
 local time = {}
 
 --[=[
-	Waits for the next frame.
+	Waits for the next frame. Only this thread waits; other tasks keep running.
 
 	@return number -- delta
 ]=]

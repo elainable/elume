@@ -2,11 +2,14 @@ use mlua::{Function, Lua, Table};
 
 use crate::elume::elume_state::{Shared, function};
 
-pub fn module(lua: &Lua, state: &Shared) -> mlua::Result<Table> {
+pub fn module(
+    lua: &Lua,
+    state: &Shared,
+    frame: Function,
+) -> mlua::Result<Table> {
     let time = lua.create_table()?;
-    let coroutine: Table = lua.globals().get("coroutine")?;
 
-    time.set("frame", coroutine.get::<Function>("yield")?)?;
+    time.set("frame", frame)?;
     time.set("delta", function(lua, state, |s, ()| Ok(s.time.delta))?)?;
     time.set("elapsed", function(lua, state, |s, ()| Ok(s.time.elapsed))?)?;
     time.set("step", function(lua, state, |s, ()| Ok(s.time.step))?)?;

@@ -63,7 +63,8 @@ end
 ```
 
 `main.luau` runs top to bottom. `time.frame()` waits for the next frame, so the
-game loop is a plain `while` loop.
+game loop is a plain `while` loop. `task.spawn` runs more loops beside it, each
+waiting for its own frames.
 
 ## Settings
 
@@ -102,6 +103,7 @@ return {
 |---|---|
 | `@elume/gfx` | `background`, `color`, `layer`, `rect`, `circle`, `line` |
 | `@elume/input` | `down`, `pressed`, `released`, `mouse_down`, `mouse_pressed`, `mouse_released`, `mouse`, `wheel`, `text` |
+| `@elume/task` | `spawn`, `delay`, `wait`, `cancel` |
 | `@elume/time` | `frame`, `delta`, `elapsed`, `step`, `steps`, `alpha`, `set_step`, `set_limit` |
 | `@elume/window` | `set_title`, `size`, `set_size`, `scale`, `fullscreen`, `set_fullscreen`, `set_cursor_visible`, `close` |
 | `@elume` | all of the above |

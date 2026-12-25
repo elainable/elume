@@ -7,6 +7,7 @@
 return {
 	gfx = require("@self/gfx"),
 	input = require("@self/input"),
+	task = require("@self/task"),
 	time = require("@self/time"),
 	window = require("@self/window"),
 }
