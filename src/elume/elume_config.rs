@@ -14,15 +14,18 @@ pub struct ElumeConfig {
     pub vsync: bool,
     pub step: f32,
     pub main: PathBuf,
+    pub root: PathBuf,
 }
 
 impl ElumeConfig {
     pub fn load(lua: &Lua, path: &Path) -> Result<Self, ElumeError> {
         if !path.is_dir() {
-            return Ok(Self::new(path.to_path_buf()));
+            let root = path.parent().unwrap_or(Path::new(".")).to_path_buf();
+
+            return Ok(Self::new(path.to_path_buf(), root));
         }
 
-        let mut config = Self::new(path.join("main.luau"));
+        let mut config = Self::new(path.join("main.luau"), path.to_path_buf());
         let file = path.join(".config.luau");
 
         if !file.is_file() {
@@ -77,7 +80,7 @@ impl ElumeConfig {
         }
     }
 
-    fn new(main: PathBuf) -> Self {
+    fn new(main: PathBuf, root: PathBuf) -> Self {
         let platform = PlatformConfig::default();
 
         Self {
@@ -87,6 +90,7 @@ impl ElumeConfig {
             vsync: true,
             step: 1.0 / 60.0,
             main,
+            root,
         }
     }
 }

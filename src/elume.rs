@@ -31,14 +31,16 @@ pub struct Elume {
     scheduler: ElumeScheduler,
     main: Thread,
     state: Shared,
-    renderer: Option<Renderer>,
 }
 
 impl Elume {
     pub fn new(path: &Path) -> Result<Self, ElumeError> {
         let lua = Lua::new();
         let config = ElumeConfig::load(&lua, path)?;
-        let state = Rc::new(RefCell::new(ElumeState::default()));
+        let state = Rc::new(RefCell::new(ElumeState {
+            root: config.root.clone(),
+            ..Default::default()
+        }));
         let scheduler = ElumeScheduler::new(&lua)?;
         let require = ElumeRequire::new(modules(&lua, &state, &scheduler)?);
 
@@ -54,7 +56,6 @@ impl Elume {
             scheduler,
             main,
             state,
-            renderer: None,
         })
     }
 
@@ -72,10 +73,7 @@ impl Elume {
             platform.exit();
         }
 
-        if let Some(renderer) = &mut self.renderer {
-            renderer.render(&self.state.borrow().draw_list)?;
-        }
-
+        self.state.borrow_mut().render()?;
         Ok(())
     }
 
@@ -94,14 +92,14 @@ impl App for Elume {
         match pollster::block_on(Renderer::new(platform.window.handle())) {
             Ok(mut renderer) => {
                 renderer.set_vsync(self.config.vsync);
-                self.renderer = Some(renderer);
+                self.state.borrow_mut().renderer = Some(renderer);
             }
             Err(e) => self.fail(platform, e.into()),
         }
     }
 
     fn resize(&mut self, width: u32, height: u32) {
-        if let Some(renderer) = &mut self.renderer {
+        if let Some(renderer) = &mut self.state.borrow_mut().renderer {
             renderer.resize(width, height);
         }
     }

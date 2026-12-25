@@ -1,4 +1,6 @@
-use mlua::{Lua, Table};
+use std::fs;
+
+use mlua::{Lua, Table, UserDataRef};
 
 use engine_common::color::Color;
 use engine_common::vector::Vec2;
@@ -7,10 +9,15 @@ use engine_render::draw::draw_clip::Clip;
 use engine_render::draw::draw_line::Line;
 use engine_render::draw::draw_rect::Rect;
 
+use crate::elume::elume_gfx::gfx_font::GfxFont;
 use crate::elume::elume_state::{Shared, function};
+
+mod gfx_font;
 
 type Rgba = (f32, f32, f32, Option<f32>);
 type RectArgs = (f32, f32, f32, f32, Option<f32>, Option<f32>);
+type TextArgs = (UserDataRef<GfxFont>, String, f32, f32, f32);
+type MeasureArgs = (UserDataRef<GfxFont>, String, f32);
 type ClipArgs = (Option<f32>, Option<f32>, Option<f32>, Option<f32>);
 
 pub fn module(lua: &Lua, state: &Shared) -> mlua::Result<Table> {
@@ -95,6 +102,47 @@ pub fn module(lua: &Lua, state: &Shared) -> mlua::Result<Table> {
                 color,
             });
             Ok(())
+        })?,
+    )?;
+
+    gfx.set(
+        "font",
+        function(lua, state, |s, path: String| {
+            let file = s.root.join(&path);
+            let bytes = fs::read(&file).map_err(|e| {
+                mlua::Error::runtime(format!("cannot read {path}: {e}"))
+            })?;
+            let font = s.renderer()?.font(&bytes).ok_or_else(|| {
+                mlua::Error::runtime(format!("{path} is not a font"))
+            })?;
+
+            s.fonts.push(font);
+            Ok(GfxFont(s.fonts.len() - 1))
+        })?,
+    )?;
+    gfx.set(
+        "text",
+        function(lua, state, |s, (font, text, x, y, size): TextArgs| {
+            let scale = s.window()?.scale() as f32;
+            let color = s.color;
+            let text = s.fonts[font.0].text(
+                &text,
+                Vec2::new(x, y),
+                size,
+                scale,
+                color,
+            );
+
+            s.draw_list.push(text);
+            Ok(())
+        })?,
+    )?;
+    gfx.set(
+        "measure",
+        function(lua, state, |s, (font, text, size): MeasureArgs| {
+            let size = s.fonts[font.0].measure(&text, size);
+
+            Ok((size.x, size.y))
         })?,
     )?;
 

@@ -8,6 +8,14 @@
 local gfx = {}
 
 --[=[
+	@interface Font
+	@within gfx
+
+	A font loaded by `gfx.font`.
+]=]
+export type Font = { __font: never }
+
+--[=[
 	Sets the background color. Stays until changed.
 
 	@param r number
@@ -76,5 +84,35 @@ function gfx.circle(x: number, y: number, radius: number) end
 	@param thickness number? -- defaults to 1
 ]=]
 function gfx.line(x1: number, y1: number, x2: number, y2: number, thickness: number?) end
+
+--[=[
+	Loads a TrueType or OpenType font. The path is relative to the project folder.
+
+	@param path string
+	@return Font
+]=]
+function gfx.font(path: string): Font end
+
+--[=[
+	Draws text in the current color. `\n` starts a new line.
+
+	@param font Font
+	@param text string
+	@param x number -- left
+	@param y number -- top
+	@param size number -- font size
+]=]
+function gfx.text(font: Font, text: string, x: number, y: number, size: number) end
+
+--[=[
+	The size `gfx.text` takes.
+
+	@param font Font
+	@param text string
+	@param size number -- font size
+	@return number -- width
+	@return number -- height
+]=]
+function gfx.measure(font: Font, text: string, size: number): (number, number) end
 
 return gfx

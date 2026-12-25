@@ -1,5 +1,6 @@
 use std::cell::RefCell;
 use std::mem;
+use std::path::PathBuf;
 use std::rc::Rc;
 
 use mlua::{FromLuaMulti, Function, IntoLuaMulti, Lua};
@@ -10,6 +11,9 @@ use engine_platform::platform::platform_input::PlatformInput;
 use engine_platform::platform::platform_time::PlatformTime;
 use engine_platform::platform::platform_window::PlatformWindow;
 use engine_render::draw::DrawList;
+use engine_render::font::Font;
+use engine_render::gpu::gpu_error::GpuError;
+use engine_render::renderer::Renderer;
 
 pub type Shared = Rc<RefCell<ElumeState>>;
 
@@ -20,6 +24,9 @@ pub struct ElumeState {
     pub input: PlatformInput,
     pub time: PlatformTime,
     pub window: Option<PlatformWindow>,
+    pub renderer: Option<Renderer>,
+    pub fonts: Vec<Font>,
+    pub root: PathBuf,
     pub exit: bool,
 }
 
@@ -37,6 +44,24 @@ impl ElumeState {
         if self.exit {
             platform.exit();
         }
+    }
+
+    pub fn renderer(&mut self) -> mlua::Result<&mut Renderer> {
+        self.renderer
+            .as_mut()
+            .ok_or_else(|| mlua::Error::runtime("renderer is not ready"))
+    }
+
+    pub fn render(&mut self) -> Result<(), GpuError> {
+        let Some(renderer) = &mut self.renderer else {
+            return Ok(());
+        };
+
+        for font in &mut self.fonts {
+            renderer.update_font(font);
+        }
+
+        renderer.render(&self.draw_list)
     }
 
     pub fn window(&self) -> mlua::Result<&PlatformWindow> {
