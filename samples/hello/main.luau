@@ -2,9 +2,8 @@ local gfx = require("@elume/gfx")
 local input = require("@elume/input")
 local time = require("@elume/time")
 local window = require("@elume/window")
-local player = require("@self/player")
+local player = require("./player")
 
-window.set_title("hello")
 gfx.background(0.1, 0.1, 0.12)
 
 while true do

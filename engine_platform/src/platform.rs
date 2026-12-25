@@ -1,11 +1,13 @@
 use winit::event_loop::EventLoop;
 
+use crate::platform::platform_config::PlatformConfig;
 use crate::platform::platform_error::PlatformError;
 use crate::platform::platform_input::PlatformInput;
 use crate::platform::platform_runner::PlatformRunner;
 use crate::platform::platform_time::PlatformTime;
 use crate::platform::platform_window::PlatformWindow;
 
+pub mod platform_config;
 pub mod platform_error;
 pub mod platform_input;
 pub mod platform_runner;
@@ -40,9 +42,9 @@ pub trait App {
 }
 
 /// 창을 띄우고 닫힐 때까지 `app`을 돌린 뒤 돌려준다.
-pub fn run<A: App>(title: &str, app: A) -> Result<A, PlatformError> {
+pub fn run<A: App>(config: PlatformConfig, app: A) -> Result<A, PlatformError> {
     let event_loop = EventLoop::new()?;
-    let mut runner = PlatformRunner::new(title, app);
+    let mut runner = PlatformRunner::new(config, app);
 
     event_loop.run_app(&mut runner)?;
     runner.finish()

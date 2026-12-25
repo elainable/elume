@@ -8,10 +8,12 @@ use mlua::{Function, Lua, Table, Thread};
 use engine_platform::platform::{App, Platform};
 use engine_render::renderer::Renderer;
 
+use crate::elume::elume_config::ElumeConfig;
 use crate::elume::elume_error::ElumeError;
 use crate::elume::elume_require::ElumeRequire;
 use crate::elume::elume_state::{ElumeState, Shared};
 
+mod elume_config;
 mod elume_error;
 mod elume_gfx;
 mod elume_input;
@@ -21,6 +23,7 @@ mod elume_time;
 mod elume_window;
 
 pub struct Elume {
+    pub config: ElumeConfig,
     pub error: Option<ElumeError>,
     _lua: Lua,
     thread: Thread,
@@ -29,17 +32,19 @@ pub struct Elume {
 }
 
 impl Elume {
-    pub fn new(path: &str) -> Result<Self, ElumeError> {
+    pub fn new(path: &Path) -> Result<Self, ElumeError> {
         let lua = Lua::new();
+        let config = ElumeConfig::load(&lua, path)?;
         let state = Rc::new(RefCell::new(ElumeState::default()));
         let require = ElumeRequire::new(modules(&lua, &state)?);
 
         lua.globals()
             .set("require", lua.create_require_function(require)?)?;
 
-        let thread = lua.create_thread(entry(&lua, Path::new(path))?)?;
+        let thread = lua.create_thread(entry(&lua, &config.main)?)?;
 
         Ok(Self {
+            config,
             error: None,
             _lua: lua,
             thread,
@@ -77,8 +82,13 @@ impl App for Elume {
     fn start(&mut self, platform: &mut Platform) {
         self.state.borrow_mut().window = Some(platform.window.clone());
 
+        platform.time.step = self.config.step;
+
         match pollster::block_on(Renderer::new(platform.window.handle())) {
-            Ok(renderer) => self.renderer = Some(renderer),
+            Ok(mut renderer) => {
+                renderer.set_vsync(self.config.vsync);
+                self.renderer = Some(renderer);
+            }
             Err(e) => self.fail(platform, e.into()),
         }
     }
@@ -96,23 +106,12 @@ impl App for Elume {
     }
 }
 
-fn entry(lua: &Lua, path: &Path) -> Result<Function, ElumeError> {
-    let file = if path.is_dir() {
-        path.join("init.luau")
-    } else {
-        path.to_path_buf()
-    };
-
+fn entry(lua: &Lua, file: &Path) -> Result<Function, ElumeError> {
     if !file.is_file() {
-        return Err(ElumeError::NotFound(file));
+        return Err(ElumeError::NotFound(file.to_path_buf()));
     }
 
-    let main = lua
-        .load(file.as_path())
-        .set_name(format!("@{}", path.display()))
-        .into_function()?;
-
-    Ok(main)
+    Ok(lua.load(file).into_function()?)
 }
 
 fn modules(lua: &Lua, state: &Shared) -> mlua::Result<Table> {

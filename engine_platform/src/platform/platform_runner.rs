@@ -1,10 +1,12 @@
 use std::sync::Arc;
 
 use winit::application::ApplicationHandler;
+use winit::dpi::LogicalSize;
 use winit::event::{StartCause, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow};
 use winit::window::{Window, WindowId};
 
+use crate::platform::platform_config::PlatformConfig;
 use crate::platform::platform_error::PlatformError;
 use crate::platform::platform_input::PlatformInput;
 use crate::platform::platform_time::PlatformTime;
@@ -13,16 +15,16 @@ use crate::platform::{App, Platform};
 
 pub struct PlatformRunner<A: App> {
     app: A,
-    title: String,
+    config: PlatformConfig,
     platform: Option<Platform>,
     error: Option<PlatformError>,
 }
 
 impl<A: App> PlatformRunner<A> {
-    pub fn new(title: &str, app: A) -> Self {
+    pub fn new(config: PlatformConfig, app: A) -> Self {
         Self {
             app,
-            title: title.to_string(),
+            config,
             platform: None,
             error: None,
         }
@@ -66,7 +68,11 @@ impl<A: App> ApplicationHandler for PlatformRunner<A> {
             return;
         }
 
-        let attributes = Window::default_attributes().with_title(&self.title);
+        let size = LogicalSize::new(self.config.size.x, self.config.size.y);
+        let attributes = Window::default_attributes()
+            .with_title(&self.config.title)
+            .with_inner_size(size)
+            .with_resizable(self.config.resizable);
         let window = match event_loop.create_window(attributes) {
             Ok(window) => Arc::new(window),
             Err(e) => {

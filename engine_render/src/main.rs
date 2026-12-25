@@ -3,6 +3,7 @@
 
 use engine_common::color::Color;
 use engine_common::vector::Vec2;
+use engine_platform::platform::platform_config::PlatformConfig;
 use engine_platform::platform::platform_input::Key;
 use engine_platform::platform::{self, App, Platform};
 use engine_render::draw::DrawList;
@@ -156,7 +157,12 @@ fn checker(n: u32) -> Vec<u8> {
 }
 
 fn main() {
-    if let Err(e) = platform::run("engine-render", Preview::new()) {
+    let config = PlatformConfig {
+        title: "engine-render".to_string(),
+        ..Default::default()
+    };
+
+    if let Err(e) = platform::run(config, Preview::new()) {
         eprintln!("{e}");
     }
 }
