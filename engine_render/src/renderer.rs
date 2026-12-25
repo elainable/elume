@@ -38,6 +38,11 @@ impl Renderer {
         })
     }
 
+    /// 끄면 화면 주사율을 기다리지 않아 입력 지연이 줄지만, 화면이 찢어지고 전력을 더 쓴다.
+    pub fn set_vsync(&mut self, vsync: bool) {
+        self.gpu.set_vsync(vsync);
+    }
+
     /// 창 크기가 바뀌면 물리 픽셀 크기로 불러 준다.
     pub fn resize(&mut self, width: u32, height: u32) {
         self.gpu.resize(width, height);

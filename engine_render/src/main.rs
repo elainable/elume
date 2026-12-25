@@ -1,5 +1,5 @@
 //! render만 띄워 보는 실행 파일: 도형과 스프라이트를 그리는 임시 장면.
-//! 원은 마우스를 따라가고, F는 전체 화면, Esc는 종료.
+//! 원은 마우스를 따라가고, F는 전체 화면, V는 vsync, C는 커서, Esc는 종료.
 
 use engine_common::color::Color;
 use engine_common::vector::Vec2;
@@ -16,6 +16,8 @@ use engine_render::texture::TextureId;
 struct Preview {
     renderer: Option<Renderer>,
     draw_list: DrawList,
+    vsync: bool,
+    cursor: bool,
     checker: Option<TextureId>,
 }
 
@@ -24,6 +26,8 @@ impl Preview {
         Self {
             renderer: None,
             draw_list: DrawList::new(),
+            vsync: true,
+            cursor: true,
             checker: None,
         }
     }
@@ -56,6 +60,27 @@ impl App for Preview {
             let fullscreen = platform.window.fullscreen();
 
             platform.window.set_fullscreen(!fullscreen);
+        }
+
+        if platform.input.pressed(Key::KeyV)
+            && let Some(renderer) = &mut self.renderer
+        {
+            self.vsync = !self.vsync;
+            renderer.set_vsync(self.vsync);
+        }
+
+        if platform.input.pressed(Key::KeyC) {
+            self.cursor = !self.cursor;
+            platform.window.set_cursor_visible(self.cursor);
+        }
+
+        if platform.input.pressed(Key::KeyV)
+            || platform.input.pressed(Key::KeyC)
+        {
+            platform.window.set_title(&format!(
+                "engine-render  vsync: {}  cursor: {}",
+                self.vsync, self.cursor
+            ));
         }
 
         self.scene(platform);

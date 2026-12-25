@@ -57,6 +57,7 @@ impl Gpu {
         }
 
         surface_config.present_mode = PresentMode::AutoVsync;
+        surface_config.desired_maximum_frame_latency = 1;
 
         let gpu = Self {
             instance,

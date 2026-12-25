@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use wgpu::PresentMode;
 use winit::window::Window;
 
 use crate::gpu::Gpu;
@@ -9,6 +10,15 @@ impl Gpu {
     pub fn resize(&mut self, width: u32, height: u32) {
         self.surface_config.width = width;
         self.surface_config.height = height;
+        self.configure();
+    }
+
+    pub fn set_vsync(&mut self, vsync: bool) {
+        self.surface_config.present_mode = if vsync {
+            PresentMode::AutoVsync
+        } else {
+            PresentMode::AutoNoVsync
+        };
         self.configure();
     }
 
