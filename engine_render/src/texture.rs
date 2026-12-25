@@ -1,9 +1,9 @@
 use engine_common::vector::Vec2;
 
-/// [`Renderer::texture`](crate::renderer::Renderer::texture)가 돌려주는 핸들.
+/// A handle returned by [`Renderer::texture`](crate::renderer::Renderer::texture).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct TextureId {
     pub index: u32,
-    /// 텍스처 픽셀
+    /// Texture pixels
     pub size: Vec2,
 }

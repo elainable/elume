@@ -3,14 +3,14 @@ use engine_common::vector::Vec2;
 
 use crate::draw::draw_quad::{Quad, QuadDraw};
 
-/// 색 사각형.
+/// A colored rectangle.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct Rect {
-    /// 회전 전 왼쪽 위, 논리 픽셀
+    /// Top left before rotation, logical pixels
     pub position: Vec2,
-    /// 논리 픽셀
+    /// Logical pixels
     pub size: Vec2,
-    /// 가운데를 축으로 시계 방향, 라디안
+    /// Clockwise around the center, radians
     pub rotation: f32,
     /// sRGB
     pub color: Color,

@@ -1,7 +1,7 @@
-//! wgpu 렌더러: 그리기 목록을 받아 스프라이트, 도형, 텍스트를 그린다.
-//! winit 창을 받아 그 위에 그린다.
+//! wgpu renderer: draws shapes and sprites from a draw list
+//! onto a winit window.
 //!
-//! 좌표는 왼쪽 위가 (0, 0)이고 아래로 y가 커지는 논리 픽셀, 색은 sRGB다.
+//! Coordinates are logical pixels, (0, 0) at the top left with y growing down. Colors are sRGB.
 //!
 //! ```no_run
 //! use std::sync::Arc;
@@ -28,7 +28,7 @@
 //! }
 //! ```
 //!
-//! 전체 예제는 `src/main.rs`.
+//! See `src/main.rs` for a full example.
 
 pub mod draw;
 pub mod gpu;

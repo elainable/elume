@@ -15,7 +15,7 @@ use crate::texture::TextureId;
 pub(crate) mod renderer_quad;
 pub(crate) mod renderer_texture;
 
-/// 창 하나에 [`DrawList`]를 그린다.
+/// Draws a [`DrawList`] to one window.
 pub struct Renderer {
     window: Arc<Window>,
     gpu: Gpu,
@@ -24,7 +24,7 @@ pub struct Renderer {
 }
 
 impl Renderer {
-    /// 창에 GPU를 연결한다. 어댑터나 장치를 얻지 못하면 실패한다.
+    /// Connects the GPU to the window. Fails without a usable adapter or device.
     pub async fn new(window: Arc<Window>) -> Result<Self, GpuError> {
         let gpu = Gpu::new(window.clone()).await?;
         let quad = QuadPipeline::new(&gpu);
@@ -38,19 +38,19 @@ impl Renderer {
         })
     }
 
-    /// 끄면 화면 주사율을 기다리지 않아 입력 지연이 줄지만, 화면이 찢어지고 전력을 더 쓴다.
+    /// Off skips waiting for the display refresh: lower input latency, but tearing and more power.
     pub fn set_vsync(&mut self, vsync: bool) {
         self.gpu.set_vsync(vsync);
     }
 
-    /// 창 크기가 바뀌면 물리 픽셀 크기로 불러 준다.
+    /// Call when the window is resized, with the size in physical pixels.
     pub fn resize(&mut self, width: u32, height: u32) {
         self.gpu.resize(width, height);
     }
 
-    /// sRGB RGBA 픽셀로 텍스처를 만든다. 왼쪽 위부터 줄 단위, 한 픽셀에 4바이트.
+    /// Creates a texture from sRGB RGBA pixels, rows from the top left, 4 bytes per pixel.
     ///
-    /// 크기가 0이거나 `rgba` 길이가 `width * height * 4`가 아니면 `None`.
+    /// `None` if the size is zero or `rgba` is not `width * height * 4` bytes long.
     pub fn texture(
         &mut self,
         width: u32,
@@ -60,9 +60,9 @@ impl Renderer {
         self.textures.create(&self.gpu, width, height, rgba)
     }
 
-    /// `background`로 지우고 낮은 `layer`부터, 같은 `layer`는 넣은 순서대로 그려 화면에 낸다.
+    /// Clears to `background`, draws from the lowest `layer` (push order within a `layer`) and presents.
     ///
-    /// 창이 가려졌거나 surface를 다시 만드는 중이면 그리지 않고 `Ok`.
+    /// Draws nothing and returns `Ok` while the window is hidden or the surface is being recreated.
     pub fn render(&mut self, list: &DrawList) -> Result<(), GpuError> {
         let Some(frame) = self.frame()? else {
             return Ok(());

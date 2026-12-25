@@ -42,7 +42,10 @@ impl ElumeConfig {
             config.size = match size[..] {
                 [w, h] => Vec2::new(w, h),
                 _ => {
-                    return Err(ElumeError::Config("size", "{ width, height }"));
+                    return Err(ElumeError::Config(
+                        "size",
+                        "{ width, height }",
+                    ));
                 }
             };
         }

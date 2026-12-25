@@ -3,22 +3,22 @@ use std::time::{Duration, Instant};
 const MAX_DELTA: f32 = 0.25;
 const MAX_STEPS: u32 = 8;
 
-/// 프레임 시간과 고정 간격 업데이트.
+/// Frame time and fixed-step updates.
 ///
-/// 고정 간격 로직은 매 프레임 `steps`번 `step`만큼 돌리고,
-/// 그리기는 `alpha`로 이전과 다음 상태 사이를 보간한다.
+/// Run fixed-step logic `steps` times by `step` each frame,
+/// and interpolate drawing between the previous and next state with `alpha`.
 #[derive(Debug, Clone, Copy)]
 pub struct PlatformTime {
-    /// 지난 프레임부터, 초, 최대 0.25
+    /// Seconds since the last frame, at most 0.25
     pub delta: f32,
-    /// 시작부터, 초
+    /// Seconds since start
     pub elapsed: f64,
-    /// 고정 간격, 초
+    /// Fixed step in seconds
     pub step: f32,
     pub steps: u32,
-    /// 0..1
+    /// Progress to the next step, 0..1
     pub alpha: f32,
-    /// 초당 프레임 상한, `None`이면 vsync에 맡긴다
+    /// Frames per second cap, `None` leaves it to vsync
     pub limit: Option<f32>,
     start: Instant,
     last: Instant,

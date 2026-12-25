@@ -1,18 +1,68 @@
---- 그리기. 좌표는 논리 픽셀이고 왼쪽 위가 원점, y는 아래로. 색은 0..1 sRGB.
---- 매 프레임 그린 것만 화면에 나온다.
-export type Gfx = {
-	--- 바꿀 때까지 유지.
-	background: (r: number, g: number, b: number) -> (),
-	--- 이후 도형의 색. 바꿀 때까지 유지.
-	color: (r: number, g: number, b: number, a: number?) -> (),
-	--- 큰 층이 위에 그려진다. 매 프레임 0으로 돌아간다.
-	layer: (layer: number) -> (),
-	--- x, y는 회전 전 왼쪽 위. rotation은 가운데를 축으로 시계 방향, 라디안.
-	rect: (x: number, y: number, width: number, height: number, rotation: number?) -> (),
-	--- x, y는 중심.
-	circle: (x: number, y: number, radius: number) -> (),
-	--- thickness 기본 1.
-	line: (x1: number, y1: number, x2: number, y2: number, thickness: number?) -> (),
-}
+--!nocheck
+--[=[
+	@class gfx
 
-return (nil :: any) :: Gfx
+	Drawing. Coordinates are logical pixels, (0, 0) at the top left with y growing down.
+	Colors are sRGB from 0 to 1. Only what is drawn during a frame shows in that frame.
+]=]
+local gfx = {}
+
+--[=[
+	Sets the background color. Stays until changed.
+
+	@param r number
+	@param g number
+	@param b number
+]=]
+function gfx.background(r: number, g: number, b: number) end
+
+--[=[
+	Sets the color of the shapes drawn after it. Stays until changed.
+
+	@param r number
+	@param g number
+	@param b number
+	@param a number? -- defaults to 1
+]=]
+function gfx.color(r: number, g: number, b: number, a: number?) end
+
+--[=[
+	Sets the layer of the shapes drawn after it. Higher layers are drawn on top.
+	Resets to 0 every frame.
+
+	@param layer number
+]=]
+function gfx.layer(layer: number) end
+
+--[=[
+	Draws a rectangle.
+
+	@param x number -- left before rotation
+	@param y number -- top before rotation
+	@param width number
+	@param height number
+	@param rotation number? -- clockwise around the center, radians
+]=]
+function gfx.rect(x: number, y: number, width: number, height: number, rotation: number?) end
+
+--[=[
+	Draws a circle with a one pixel soft edge.
+
+	@param x number -- center
+	@param y number -- center
+	@param radius number
+]=]
+function gfx.circle(x: number, y: number, radius: number) end
+
+--[=[
+	Draws a line with square ends.
+
+	@param x1 number
+	@param y1 number
+	@param x2 number
+	@param y2 number
+	@param thickness number? -- defaults to 1
+]=]
+function gfx.line(x1: number, y1: number, x2: number, y2: number, thickness: number?) end
+
+return gfx

@@ -5,11 +5,26 @@ use std::path::Path;
 const FILES: [(&str, &str); 7] = [
     (".config.luau", include_str!("../template/.config.luau")),
     ("main.luau", include_str!("../template/main.luau")),
-    (".elume/init.luau", include_str!("../template/.elume/init.luau")),
-    (".elume/gfx.luau", include_str!("../template/.elume/gfx.luau")),
-    (".elume/input.luau", include_str!("../template/.elume/input.luau")),
-    (".elume/time.luau", include_str!("../template/.elume/time.luau")),
-    (".elume/window.luau", include_str!("../template/.elume/window.luau")),
+    (
+        ".elume/init.luau",
+        include_str!("../template/.elume/init.luau"),
+    ),
+    (
+        ".elume/gfx.luau",
+        include_str!("../template/.elume/gfx.luau"),
+    ),
+    (
+        ".elume/input.luau",
+        include_str!("../template/.elume/input.luau"),
+    ),
+    (
+        ".elume/time.luau",
+        include_str!("../template/.elume/time.luau"),
+    ),
+    (
+        ".elume/window.luau",
+        include_str!("../template/.elume/window.luau"),
+    ),
 ];
 
 pub fn create(path: &Path) -> io::Result<()> {

@@ -2,26 +2,26 @@ use engine_common::vector::Vec2;
 
 use crate::texture::TextureId;
 
-/// 그리기의 기본 단위: 화면의 사각형 하나와 그 안을 채우는 방법.
+/// The basic drawing unit: one rectangle on screen and how to fill it.
 #[derive(Debug, Clone, Copy)]
 pub struct Quad {
-    /// 회전 전 왼쪽 위, 논리 픽셀
+    /// Top left before rotation, logical pixels
     pub position: Vec2,
-    /// 논리 픽셀
+    /// Logical pixels
     pub size: Vec2,
-    /// 가운데를 축으로 시계 방향, 라디안
+    /// Clockwise around the center, radians
     pub rotation: f32,
-    /// 선형 RGBA
+    /// Linear RGBA
     pub color: [f32; 4],
     pub texture: Option<TextureId>,
-    /// 텍스처 안의 비율, 0..1
+    /// Fraction of the texture, 0..1
     pub uv_position: Vec2,
-    /// 텍스처 안의 비율, 0..1
+    /// Fraction of the texture, 0..1
     pub uv_size: Vec2,
     pub shape: QuadShape,
 }
 
-/// quad 안을 채우는 모양.
+/// The shape that fills a quad.
 #[repr(u32)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum QuadShape {
@@ -44,7 +44,7 @@ impl Quad {
     }
 }
 
-/// [`DrawList::push`](crate::draw::DrawList::push)에 넣을 수 있는 것. 자기를 quad로 바꿔 `out`에 쌓는다.
+/// Anything [`DrawList::push`](crate::draw::DrawList::push) accepts. Turns itself into quads pushed to `out`.
 pub trait QuadDraw {
     fn quads(&self, out: &mut Vec<Quad>);
 }

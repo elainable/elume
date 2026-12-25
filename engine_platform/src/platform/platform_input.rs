@@ -10,15 +10,15 @@ pub use winit::keyboard::KeyCode as Key;
 
 const PIXELS_PER_LINE: f32 = 16.0;
 
-/// 이번 프레임의 키보드·마우스 상태.
+/// Keyboard and mouse state for this frame.
 ///
-/// 키는 자판 배열과 상관없는 물리 위치로 본다. `pressed`, `released`, `wheel`,
-/// `text`는 이번 프레임에 일어난 것만 담는다.
+/// Keys are physical positions, independent of the keyboard layout.
+/// `pressed`, `released`, `wheel` and `text` hold only what happened this frame.
 #[derive(Default)]
 pub struct PlatformInput {
-    /// 논리 픽셀
+    /// Logical pixels
     pub mouse: Vec2,
-    /// 줄
+    /// Lines
     pub wheel: Vec2,
     pub text: String,
     keys_down: HashSet<Key>,

@@ -2,7 +2,7 @@ use std::fmt;
 
 use winit::error::{EventLoopError, OsError};
 
-/// 이벤트 루프나 창을 만들지 못함. `Display`로 메시지를 낼 수 있다.
+/// Failed to create the event loop or the window. Implements `Display`.
 #[derive(Debug)]
 pub enum PlatformError {
     EventLoop(EventLoopError),

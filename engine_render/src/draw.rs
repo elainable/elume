@@ -10,9 +10,9 @@ pub mod draw_quad;
 pub mod draw_rect;
 pub mod draw_sprite;
 
-/// 한 프레임에 그릴 것들. 매 프레임 [`clear`](Self::clear)하고 다시 채운다.
+/// What to draw in one frame. [`clear`](Self::clear) and refill it every frame.
 ///
-/// 낮은 `layer`가 먼저, 아래에 그려진다.
+/// Lower `layer`s are drawn first, underneath.
 #[derive(Debug, Clone)]
 pub struct DrawList {
     /// sRGB
@@ -30,12 +30,12 @@ impl DrawList {
         }
     }
 
-    /// 지금 `layer`에 그릴 것을 넣는다.
+    /// Adds an item to the current `layer`.
     pub fn push(&mut self, item: impl QuadDraw) {
         item.quads(self.layers.entry(self.layer).or_default());
     }
 
-    /// 그릴 것을 비우고 `layer`를 0으로 되돌린다. `background`는 그대로.
+    /// Removes all items and resets `layer` to 0. `background` stays.
     pub fn clear(&mut self) {
         self.layer = 0;
         self.layers.clear();

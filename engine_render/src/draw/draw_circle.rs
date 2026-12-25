@@ -3,12 +3,12 @@ use engine_common::vector::Vec2;
 
 use crate::draw::draw_quad::{Quad, QuadDraw, QuadShape};
 
-/// 원. 가장자리는 한 픽셀만큼 부드럽다.
+/// A circle with a one pixel soft edge.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct Circle {
-    /// 논리 픽셀
+    /// Logical pixels
     pub center: Vec2,
-    /// 논리 픽셀
+    /// Logical pixels
     pub radius: f32,
     /// sRGB
     pub color: Color,

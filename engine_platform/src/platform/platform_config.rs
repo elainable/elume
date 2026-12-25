@@ -1,10 +1,10 @@
 use engine_common::vector::Vec2;
 
-/// 창을 띄울 때 한 번 쓰는 설정.
+/// Settings used once when the window opens.
 #[derive(Debug, Clone)]
 pub struct PlatformConfig {
     pub title: String,
-    /// 논리 픽셀
+    /// Logical pixels
     pub size: Vec2,
     pub resizable: bool,
 }

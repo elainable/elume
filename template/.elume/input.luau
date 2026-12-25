@@ -1,3 +1,4 @@
+--!nocheck
 export type Key =
 	| "a"
 	| "b"
@@ -82,23 +83,83 @@ export type Key =
 
 export type Button = "left" | "right" | "middle" | "back" | "forward"
 
---- 이번 프레임의 키보드·마우스. 키는 자판 배열과 상관없는 물리 위치.
-export type Input = {
-	--- 눌려 있는 동안 true.
-	down: (key: Key) -> boolean,
-	--- 이번 프레임에 막 눌림. 꾹 누를 때 반복 입력은 치지 않는다.
-	pressed: (key: Key) -> boolean,
-	--- 이번 프레임에 막 뗌.
-	released: (key: Key) -> boolean,
-	mouse_down: (button: Button) -> boolean,
-	mouse_pressed: (button: Button) -> boolean,
-	mouse_released: (button: Button) -> boolean,
-	--- 논리 픽셀.
-	mouse: () -> (number, number),
-	--- 이번 프레임에 굴린 양, 줄.
-	wheel: () -> (number, number),
-	--- 이번 프레임에 입력된 글자.
-	text: () -> string,
-}
+--[=[
+	@class input
 
-return (nil :: any) :: Input
+	Keyboard and mouse state for this frame.
+	Keys are physical positions, independent of the keyboard layout.
+]=]
+local input = {}
+
+--[=[
+	Whether the key is held.
+
+	@param key Key
+	@return boolean
+]=]
+function input.down(key: Key): boolean end
+
+--[=[
+	Whether the key went down this frame. Key repeat does not count.
+
+	@param key Key
+	@return boolean
+]=]
+function input.pressed(key: Key): boolean end
+
+--[=[
+	Whether the key went up this frame.
+
+	@param key Key
+	@return boolean
+]=]
+function input.released(key: Key): boolean end
+
+--[=[
+	Whether the mouse button is held.
+
+	@param button Button
+	@return boolean
+]=]
+function input.mouse_down(button: Button): boolean end
+
+--[=[
+	Whether the mouse button went down this frame.
+
+	@param button Button
+	@return boolean
+]=]
+function input.mouse_pressed(button: Button): boolean end
+
+--[=[
+	Whether the mouse button went up this frame.
+
+	@param button Button
+	@return boolean
+]=]
+function input.mouse_released(button: Button): boolean end
+
+--[=[
+	The mouse position in logical pixels.
+
+	@return number -- x
+	@return number -- y
+]=]
+function input.mouse(): (number, number) end
+
+--[=[
+	How far the wheel turned this frame, in lines.
+
+	@return number -- x
+	@return number -- y
+]=]
+function input.wheel(): (number, number) end
+
+--[=[
+	The text typed this frame.
+
+	@return string
+]=]
+function input.text(): string end
+
+return input

@@ -1,16 +1,57 @@
---- 게임 창. 크기는 논리 픽셀.
-export type Window = {
-	set_title: (title: string) -> (),
-	size: () -> (number, number),
-	--- 플랫폼에 따라 무시되거나 다음 프레임에 바뀐다.
-	set_size: (width: number, height: number) -> (),
-	--- 논리 픽셀 하나가 물리 픽셀 몇 개인지. Retina는 2.
-	scale: () -> number,
-	fullscreen: () -> boolean,
-	set_fullscreen: (fullscreen: boolean) -> (),
-	set_cursor_visible: (visible: boolean) -> (),
-	--- 이번 프레임이 끝나면 종료.
-	close: () -> (),
-}
+--!nocheck
+--[=[
+	@class window
 
-return (nil :: any) :: Window
+	The game window. Sizes are logical pixels.
+]=]
+local window = {}
+
+--[=[
+	@param title string
+]=]
+function window.set_title(title: string) end
+
+--[=[
+	@return number -- width
+	@return number -- height
+]=]
+function window.size(): (number, number) end
+
+--[=[
+	Some platforms ignore it or apply it on the next frame.
+
+	@param width number
+	@param height number
+]=]
+function window.set_size(width: number, height: number) end
+
+--[=[
+	Physical pixels per logical pixel. 2 on Retina.
+
+	@return number
+]=]
+function window.scale(): number end
+
+--[=[
+	@return boolean
+]=]
+function window.fullscreen(): boolean end
+
+--[=[
+	Borderless fullscreen on the current monitor.
+
+	@param fullscreen boolean
+]=]
+function window.set_fullscreen(fullscreen: boolean) end
+
+--[=[
+	@param visible boolean
+]=]
+function window.set_cursor_visible(visible: boolean) end
+
+--[=[
+	Quits after this frame.
+]=]
+function window.close() end
+
+return window

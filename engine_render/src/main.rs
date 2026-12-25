@@ -1,5 +1,5 @@
-//! render만 띄워 보는 실행 파일: 도형과 스프라이트를 그리는 임시 장면.
-//! 원은 마우스를 따라가고, F는 전체 화면, V는 vsync, C는 커서, Esc는 종료.
+//! Runs the renderer alone: a scratch scene of shapes and a sprite.
+//! The circle follows the mouse. F toggles fullscreen, V vsync, C the cursor, Esc quits.
 
 use engine_common::color::Color;
 use engine_common::vector::Vec2;

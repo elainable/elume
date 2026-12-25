@@ -1,4 +1,9 @@
---- 에디터용 타입. 실행할 때는 엔진이 `@elume`을 직접 넘겨서 이 파일들은 쓰이지 않는다.
+--[=[
+	@class elume
+
+	Editor types for `@elume`. At runtime the engine provides `@elume` itself,
+	so these files never run.
+]=]
 return {
 	gfx = require("@self/gfx"),
 	input = require("@self/input"),

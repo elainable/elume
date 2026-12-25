@@ -14,7 +14,7 @@ pub mod platform_runner;
 pub mod platform_time;
 pub mod platform_window;
 
-/// 매 프레임 [`App`]에 넘어가는 창, 시간, 입력.
+/// The window, time and input passed to [`App`] every frame.
 pub struct Platform {
     pub window: PlatformWindow,
     pub time: PlatformTime,
@@ -23,25 +23,25 @@ pub struct Platform {
 }
 
 impl Platform {
-    /// 이번 프레임이 끝나면 루프를 끝낸다.
+    /// Ends the loop after this frame.
     pub fn exit(&mut self) {
         self.exit = true;
     }
 }
 
-/// 창 위에서 도는 앱.
+/// An app running on the window.
 pub trait App {
-    /// 창이 처음 만들어졌을 때 한 번.
+    /// Called once when the window is first created.
     fn start(&mut self, platform: &mut Platform);
 
-    /// 창 크기가 바뀌었을 때, 물리 픽셀.
+    /// Called when the window is resized, in physical pixels.
     fn resize(&mut self, width: u32, height: u32);
 
-    /// 매 프레임.
+    /// Called every frame.
     fn frame(&mut self, platform: &mut Platform);
 }
 
-/// 창을 띄우고 닫힐 때까지 `app`을 돌린 뒤 돌려준다.
+/// Opens the window, runs `app` until it closes, then returns it.
 pub fn run<A: App>(config: PlatformConfig, app: A) -> Result<A, PlatformError> {
     let event_loop = EventLoop::new()?;
     let mut runner = PlatformRunner::new(config, app);

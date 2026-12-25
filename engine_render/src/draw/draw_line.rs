@@ -3,14 +3,14 @@ use engine_common::vector::Vec2;
 
 use crate::draw::draw_quad::{Quad, QuadDraw};
 
-/// 두 점을 잇는 선. 끝은 각지게 잘린다.
+/// A line between two points with square ends.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct Line {
-    /// 논리 픽셀
+    /// Logical pixels
     pub start: Vec2,
-    /// 논리 픽셀
+    /// Logical pixels
     pub end: Vec2,
-    /// 논리 픽셀
+    /// Logical pixels
     pub thickness: f32,
     /// sRGB
     pub color: Color,

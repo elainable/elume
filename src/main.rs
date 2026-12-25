@@ -1,5 +1,5 @@
-//! elume: Luau 런타임. `elume new`로 프로젝트를 만들고 `elume run`으로 실행한다.
-//! 프로젝트 폴더의 `.config.luau`에서 `elume` 구역을 읽고, 엔진은 `require("@elume/gfx")`처럼 꺼내 쓴다.
+//! elume: the Luau runtime. `elume new` creates a project and `elume run` runs it.
+//! Reads the `elume` section of the project's `.config.luau`. Scripts get the engine with `require("@elume/gfx")` and so on.
 
 use std::env;
 use std::fmt::Display;
