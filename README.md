@@ -101,7 +101,7 @@ return {
 
 | Module | |
 |---|---|
-| `@elume/gfx` | `background`, `color`, `layer`, `clip`, `rect`, `circle`, `line`, `font`, `text`, `measure` |
+| `@elume/gfx` | `background`, `color`, `layer`, `clip`, `rect`, `circle`, `line`, `font`, `text`, `measure`, `image`, `region`, `sprite` |
 | `@elume/input` | `down`, `pressed`, `released`, `mouse_down`, `mouse_pressed`, `mouse_released`, `mouse`, `wheel`, `text` |
 | `@elume/task` | `spawn`, `delay`, `wait`, `cancel` |
 | `@elume/time` | `frame`, `delta`, `elapsed`, `step`, `steps`, `alpha`, `set_step`, `set_limit` |
@@ -110,8 +110,9 @@ return {
 
 Coordinates are logical pixels, (0, 0) at the top left with y growing down.
 Colors are sRGB from 0 to 1. Keys are physical positions, so `"w"` is the same
-key on every keyboard layout. Fonts are files in the project, loaded with
-`gfx.font("font.ttf")`; the engine ships none. The full API with docs is in
+key on every keyboard layout. Fonts and images are files in the project,
+loaded with `gfx.font("font.ttf")` and `gfx.image("player.png")`; the engine
+ships no font. The full API with docs is in
 `.elume/` of a new project.
 
 ## require

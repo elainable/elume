@@ -16,6 +16,16 @@ local gfx = {}
 export type Font = { __font: never }
 
 --[=[
+	@interface Image
+	@within gfx
+	.width number -- pixels
+	.height number -- pixels
+
+	A PNG or JPEG loaded by `gfx.image`, or a part of one from `gfx.region`.
+]=]
+export type Image = { read width: number, read height: number }
+
+--[=[
 	Sets the background color. Stays until changed.
 
 	@param r number
@@ -114,5 +124,46 @@ function gfx.text(font: Font, text: string, x: number, y: number, size: number) 
 	@return number -- height
 ]=]
 function gfx.measure(font: Font, text: string, size: number): (number, number) end
+
+--[=[
+	Loads a PNG or JPEG. The path is relative to the project folder.
+
+	@param path string
+	@return Image
+]=]
+function gfx.image(path: string): Image end
+
+--[=[
+	A part of an image, for sprite sheets.
+
+	@param image Image
+	@param x number -- left, image pixels
+	@param y number -- top, image pixels
+	@param width number -- image pixels
+	@param height number -- image pixels
+	@return Image
+]=]
+function gfx.region(image: Image, x: number, y: number, width: number, height: number): Image end
+
+--[=[
+	Draws an image tinted by the current color.
+
+	@param image Image
+	@param x number -- left before rotation
+	@param y number -- top before rotation
+	@param width number? -- defaults to the image width
+	@param height number? -- defaults to the image height
+	@param rotation number? -- clockwise around the center, radians
+	@param radius number? -- corner radius, defaults to 0
+]=]
+function gfx.sprite(
+	image: Image,
+	x: number,
+	y: number,
+	width: number?,
+	height: number?,
+	rotation: number?,
+	radius: number?
+) end
 
 return gfx

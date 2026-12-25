@@ -8,16 +8,29 @@ use engine_render::draw::draw_circle::Circle;
 use engine_render::draw::draw_clip::Clip;
 use engine_render::draw::draw_line::Line;
 use engine_render::draw::draw_rect::Rect;
+use engine_render::draw::draw_sprite::Sprite;
 
 use crate::elume::elume_gfx::gfx_font::GfxFont;
+use crate::elume::elume_gfx::gfx_image::GfxImage;
 use crate::elume::elume_state::{Shared, function};
 
 mod gfx_font;
+mod gfx_image;
 
 type Rgba = (f32, f32, f32, Option<f32>);
 type RectArgs = (f32, f32, f32, f32, Option<f32>, Option<f32>);
 type TextArgs = (UserDataRef<GfxFont>, String, f32, f32, f32);
 type MeasureArgs = (UserDataRef<GfxFont>, String, f32);
+type RegionArgs = (UserDataRef<GfxImage>, f32, f32, f32, f32);
+type SpriteArgs = (
+    UserDataRef<GfxImage>,
+    f32,
+    f32,
+    Option<f32>,
+    Option<f32>,
+    Option<f32>,
+    Option<f32>,
+);
 type ClipArgs = (Option<f32>, Option<f32>, Option<f32>, Option<f32>);
 
 pub fn module(lua: &Lua, state: &Shared) -> mlua::Result<Table> {
@@ -143,6 +156,58 @@ pub fn module(lua: &Lua, state: &Shared) -> mlua::Result<Table> {
             let size = s.fonts[font.0].measure(&text, size);
 
             Ok((size.x, size.y))
+        })?,
+    )?;
+
+    gfx.set(
+        "image",
+        function(lua, state, |s, path: String| {
+            let file = s.root.join(&path);
+            let bytes = fs::read(&file).map_err(|e| {
+                mlua::Error::runtime(format!("cannot read {path}: {e}"))
+            })?;
+            let pixels = image::load_from_memory(&bytes)
+                .map_err(|e| {
+                    mlua::Error::runtime(format!("cannot decode {path}: {e}"))
+                })?
+                .to_rgba8();
+            let texture = s
+                .renderer()?
+                .texture(pixels.width(), pixels.height(), &pixels)
+                .ok_or_else(|| {
+                    mlua::Error::runtime(format!("{path} has no pixels"))
+                })?;
+
+            Ok(GfxImage {
+                texture,
+                region: None,
+            })
+        })?,
+    )?;
+    gfx.set(
+        "region",
+        lua.create_function(|_, (image, x, y, w, h): RegionArgs| {
+            Ok(image.region(Vec2::new(x, y), Vec2::new(w, h)))
+        })?,
+    )?;
+    gfx.set(
+        "sprite",
+        function(lua, state, |s, args: SpriteArgs| {
+            let (image, x, y, w, h, rotation, radius) = args;
+            let size = image.size();
+
+            s.draw_list.push(Sprite {
+                rotation: rotation.unwrap_or(0.0),
+                color: s.color,
+                region: image.region,
+                radius: radius.unwrap_or(0.0),
+                ..Sprite::new(
+                    image.texture,
+                    Vec2::new(x, y),
+                    Vec2::new(w.unwrap_or(size.x), h.unwrap_or(size.y)),
+                )
+            });
+            Ok(())
         })?,
     )?;
 

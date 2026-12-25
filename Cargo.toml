@@ -7,6 +7,7 @@ edition.workspace = true
 engine-common.workspace = true
 engine-platform.workspace = true
 engine-render.workspace = true
+image.workspace = true
 mlua.workspace = true
 pollster.workspace = true
 
@@ -29,6 +30,7 @@ engine-render = { path = "engine_render" }
 
 bytemuck = { version = "1.25.2", features = ["derive"] }
 fontdue = "0.9.5"
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg"] }
 mlua = { version = "0.12.3", features = ["luau-jit"] }
 pollster = "1.0.3"
 wgpu = "31.0.1"

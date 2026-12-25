@@ -18,6 +18,8 @@ pub struct Sprite {
     pub color: Color,
     /// `None` for the whole texture
     pub region: Option<Region>,
+    /// Corner radius, logical pixels
+    pub radius: f32,
 }
 
 /// A rectangular region of a texture.
@@ -39,6 +41,7 @@ impl Sprite {
             rotation: 0.0,
             color: Color::WHITE,
             region: None,
+            radius: 0.0,
         }
     }
 }
@@ -49,6 +52,7 @@ impl QuadDraw for Sprite {
             rotation: self.rotation,
             color: self.color.linear(),
             texture: Some(self.texture),
+            radius: self.radius,
             ..Quad::new(self.position, self.size)
         };
 
