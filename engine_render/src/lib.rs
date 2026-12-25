@@ -1,4 +1,4 @@
-//! wgpu renderer: draws shapes and sprites from a draw list
+//! wgpu renderer: draws shapes, sprites and text from a draw list
 //! onto a winit window.
 //!
 //! Coordinates are logical pixels, (0, 0) at the top left with y growing down. Colors are sRGB.
@@ -31,6 +31,7 @@
 //! See `src/main.rs` for a full example.
 
 pub mod draw;
+pub mod font;
 pub mod gpu;
 pub mod renderer;
 pub mod texture;

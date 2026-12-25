@@ -11,6 +11,7 @@ pub mod draw_line;
 pub mod draw_quad;
 pub mod draw_rect;
 pub mod draw_sprite;
+pub mod draw_text;
 
 /// What to draw in one frame. [`clear`](Self::clear) and refill it every frame.
 ///

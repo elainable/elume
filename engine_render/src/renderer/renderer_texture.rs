@@ -1,4 +1,4 @@
-use wgpu::{BindGroup, BindGroupLayout, BindingResource, Sampler};
+use wgpu::{BindGroup, BindGroupLayout, BindingResource, Sampler, Texture};
 
 use engine_common::vector::Vec2;
 
@@ -8,8 +8,8 @@ use crate::texture::TextureId;
 pub struct TextureStore {
     layout: BindGroupLayout,
     sampler: Sampler,
-    white: BindGroup,
-    textures: Vec<BindGroup>,
+    white: (Texture, BindGroup),
+    textures: Vec<(Texture, BindGroup)>,
 }
 
 impl TextureStore {
@@ -55,9 +55,18 @@ impl TextureStore {
         Some(id)
     }
 
+    pub fn write(&self, gpu: &Gpu, id: TextureId, rgba: &[u8]) {
+        if let Some((texture, _)) = self.textures.get(id.index as usize) {
+            gpu.write_texture(texture, rgba);
+        }
+    }
+
     pub fn bind_group(&self, id: Option<TextureId>) -> &BindGroup {
-        id.and_then(|id| self.textures.get(id.index as usize))
-            .unwrap_or(&self.white)
+        let (_, bind_group) = id
+            .and_then(|id| self.textures.get(id.index as usize))
+            .unwrap_or(&self.white);
+
+        bind_group
     }
 }
 
@@ -68,14 +77,16 @@ fn bind(
     width: u32,
     height: u32,
     rgba: &[u8],
-) -> BindGroup {
-    let view = gpu.texture(width, height, rgba);
-
-    gpu.bind_group(
+) -> (Texture, BindGroup) {
+    let texture = gpu.texture(width, height, rgba);
+    let view = texture.create_view(&Default::default());
+    let bind_group = gpu.bind_group(
         layout,
         &[
             BindingResource::TextureView(&view),
             BindingResource::Sampler(sampler),
         ],
-    )
+    );
+
+    (texture, bind_group)
 }

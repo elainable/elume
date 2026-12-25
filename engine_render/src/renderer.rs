@@ -5,6 +5,8 @@ use winit::window::Window;
 use engine_common::vector::Vec2;
 
 use crate::draw::DrawList;
+use crate::font::Font;
+use crate::font::font_atlas::ATLAS_SIZE;
 use crate::gpu::Gpu;
 use crate::gpu::gpu_error::GpuError;
 use crate::gpu::gpu_frame::Frame;
@@ -58,6 +60,32 @@ impl Renderer {
         rgba: &[u8],
     ) -> Option<TextureId> {
         self.textures.create(&self.gpu, width, height, rgba)
+    }
+
+    /// Reads a TrueType or OpenType font. `None` if `bytes` is neither.
+    pub fn font(&mut self, bytes: &[u8]) -> Option<Font> {
+        let face =
+            fontdue::Font::from_bytes(bytes, fontdue::FontSettings::default())
+                .ok()?;
+        let blank = vec![0; (ATLAS_SIZE * ATLAS_SIZE * 4) as usize];
+        let texture = self
+            .textures
+            .create(&self.gpu, ATLAS_SIZE, ATLAS_SIZE, &blank)?;
+
+        Some(Font::new(face, texture))
+    }
+
+    /// Sends the glyphs `font` rasterized since the last call to the GPU.
+    /// Call before [`render`](Self::render) in frames that draw text.
+    pub fn update_font(&mut self, font: &mut Font) {
+        if font.atlas.dirty {
+            self.textures.write(
+                &self.gpu,
+                font.atlas.texture,
+                &font.atlas.pixels,
+            );
+            font.atlas.dirty = false;
+        }
     }
 
     /// Clears to `background`, draws from the lowest `layer` (push order within a `layer`) and presents.
