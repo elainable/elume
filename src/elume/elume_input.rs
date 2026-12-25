@@ -1,0 +1,61 @@
+use mlua::{Lua, LuaString, Table};
+
+use crate::elume::elume_input::input_button::button;
+use crate::elume::elume_input::input_key::key;
+use crate::elume::elume_state::{Shared, function};
+
+mod input_button;
+mod input_key;
+
+type Name = LuaString;
+
+pub fn module(lua: &Lua, state: &Shared) -> mlua::Result<Table> {
+    let input = lua.create_table()?;
+
+    input.set(
+        "down",
+        function(lua, state, |s, name: Name| Ok(s.input.down(key(&name)?)))?,
+    )?;
+    input.set(
+        "pressed",
+        function(lua, state, |s, name: Name| Ok(s.input.pressed(key(&name)?)))?,
+    )?;
+    input.set(
+        "released",
+        function(lua, state, |s, name: Name| {
+            Ok(s.input.released(key(&name)?))
+        })?,
+    )?;
+    input.set(
+        "mouse_down",
+        function(lua, state, |s, name: Name| {
+            Ok(s.input.button_down(button(&name)?))
+        })?,
+    )?;
+    input.set(
+        "mouse_pressed",
+        function(lua, state, |s, name: Name| {
+            Ok(s.input.button_pressed(button(&name)?))
+        })?,
+    )?;
+    input.set(
+        "mouse_released",
+        function(lua, state, |s, name: Name| {
+            Ok(s.input.button_released(button(&name)?))
+        })?,
+    )?;
+    input.set(
+        "mouse",
+        function(lua, state, |s, ()| Ok((s.input.mouse.x, s.input.mouse.y)))?,
+    )?;
+    input.set(
+        "wheel",
+        function(lua, state, |s, ()| Ok((s.input.wheel.x, s.input.wheel.y)))?,
+    )?;
+    input.set(
+        "text",
+        function(lua, state, |s, ()| Ok(s.input.text.clone()))?,
+    )?;
+
+    Ok(input)
+}

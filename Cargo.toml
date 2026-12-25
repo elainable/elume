@@ -4,6 +4,11 @@ version.workspace = true
 edition.workspace = true
 
 [dependencies]
+engine-common.workspace = true
+engine-platform.workspace = true
+engine-render.workspace = true
+mlua.workspace = true
+pollster.workspace = true
 
 [workspace]
 resolver = "3"
@@ -20,8 +25,10 @@ edition = "2024"
 [workspace.dependencies]
 engine-common = { path = "engine_common" }
 engine-platform = { path = "engine_platform" }
+engine-render = { path = "engine_render" }
 
 bytemuck = { version = "1.25.2", features = ["derive"] }
+mlua = { version = "0.12.3", features = ["luau-jit"] }
 pollster = "1.0.3"
 wgpu = "31.0.1"
 winit = "0.30.13"

@@ -6,6 +6,7 @@ use winit::window::{Fullscreen, Window};
 use engine_common::vector::Vec2;
 
 /// 앱이 띄운 창 하나.
+#[derive(Clone)]
 pub struct PlatformWindow {
     window: Arc<Window>,
 }

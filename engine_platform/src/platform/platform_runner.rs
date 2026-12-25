@@ -28,8 +28,11 @@ impl<A: App> PlatformRunner<A> {
         }
     }
 
-    pub fn finish(self) -> Result<(), PlatformError> {
-        self.error.map_or(Ok(()), Err)
+    pub fn finish(self) -> Result<A, PlatformError> {
+        match self.error {
+            Some(e) => Err(e),
+            None => Ok(self.app),
+        }
     }
 
     fn frame(&mut self, event_loop: &ActiveEventLoop) {

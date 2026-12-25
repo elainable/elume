@@ -7,6 +7,7 @@ const MAX_STEPS: u32 = 8;
 ///
 /// 고정 간격 로직은 매 프레임 `steps`번 `step`만큼 돌리고,
 /// 그리기는 `alpha`로 이전과 다음 상태 사이를 보간한다.
+#[derive(Debug, Clone, Copy)]
 pub struct PlatformTime {
     /// 지난 프레임부터, 초, 최대 0.25
     pub delta: f32,
@@ -74,5 +75,11 @@ impl PlatformTime {
         let limit = self.limit.filter(|fps| *fps > 0.0)?;
 
         Some(self.last + Duration::from_secs_f32(1.0 / limit))
+    }
+}
+
+impl Default for PlatformTime {
+    fn default() -> Self {
+        Self::new()
     }
 }

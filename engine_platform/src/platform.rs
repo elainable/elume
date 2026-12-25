@@ -39,8 +39,8 @@ pub trait App {
     fn frame(&mut self, platform: &mut Platform);
 }
 
-/// 창을 띄우고 닫힐 때까지 `app`을 돌린다.
-pub fn run(title: &str, app: impl App) -> Result<(), PlatformError> {
+/// 창을 띄우고 닫힐 때까지 `app`을 돌린 뒤 돌려준다.
+pub fn run<A: App>(title: &str, app: A) -> Result<A, PlatformError> {
     let event_loop = EventLoop::new()?;
     let mut runner = PlatformRunner::new(title, app);
 

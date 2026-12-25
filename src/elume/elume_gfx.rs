@@ -1,0 +1,84 @@
+use mlua::{Lua, Table};
+
+use engine_common::color::Color;
+use engine_common::vector::Vec2;
+use engine_render::draw::draw_circle::Circle;
+use engine_render::draw::draw_line::Line;
+use engine_render::draw::draw_rect::Rect;
+
+use crate::elume::elume_state::{Shared, function};
+
+type Rgba = (f32, f32, f32, Option<f32>);
+
+pub fn module(lua: &Lua, state: &Shared) -> mlua::Result<Table> {
+    let gfx = lua.create_table()?;
+
+    gfx.set(
+        "background",
+        function(lua, state, |s, (r, g, b): (f32, f32, f32)| {
+            s.draw_list.background = Color::rgb(r, g, b);
+            Ok(())
+        })?,
+    )?;
+    gfx.set(
+        "color",
+        function(lua, state, |s, (r, g, b, a): Rgba| {
+            s.color = Color::rgba(r, g, b, a.unwrap_or(1.0));
+            Ok(())
+        })?,
+    )?;
+    gfx.set(
+        "layer",
+        function(lua, state, |s, layer: i32| {
+            s.draw_list.layer = layer;
+            Ok(())
+        })?,
+    )?;
+    gfx.set(
+        "rect",
+        function(
+            lua,
+            state,
+            |s, (x, y, w, h, rotation): (f32, f32, f32, f32, Option<f32>)| {
+                let color = s.color;
+
+                s.draw_list.push(Rect {
+                    position: Vec2::new(x, y),
+                    size: Vec2::new(w, h),
+                    rotation: rotation.unwrap_or(0.0),
+                    color,
+                });
+                Ok(())
+            },
+        )?,
+    )?;
+    gfx.set(
+        "circle",
+        function(lua, state, |s, (x, y, radius): (f32, f32, f32)| {
+            let color = s.color;
+
+            s.draw_list.push(Circle {
+                center: Vec2::new(x, y),
+                radius,
+                color,
+            });
+            Ok(())
+        })?,
+    )?;
+    gfx.set(
+        "line",
+        function(lua, state, |s, (x1, y1, x2, y2, thickness): (f32, f32, f32, f32, Option<f32>)| {
+            let color = s.color;
+
+            s.draw_list.push(Line {
+                start: Vec2::new(x1, y1),
+                end: Vec2::new(x2, y2),
+                thickness: thickness.unwrap_or(1.0),
+                color,
+            });
+            Ok(())
+        })?,
+    )?;
+
+    Ok(gfx)
+}
