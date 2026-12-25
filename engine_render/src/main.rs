@@ -1,10 +1,10 @@
 //! render만 띄워 보는 실행 파일: 도형과 스프라이트를 그리는 임시 장면.
-
-use std::sync::Arc;
+//! 원은 마우스를 따라가고, F는 전체 화면, Esc는 종료.
 
 use engine_common::color::Color;
 use engine_common::vector::Vec2;
-use engine_platform::platform::{self, App, Window};
+use engine_platform::platform::platform_input::Key;
+use engine_platform::platform::{self, App, Platform};
 use engine_render::draw::DrawList;
 use engine_render::draw::draw_circle::Circle;
 use engine_render::draw::draw_line::Line;
@@ -16,7 +16,6 @@ use engine_render::texture::TextureId;
 struct Preview {
     renderer: Option<Renderer>,
     draw_list: DrawList,
-    time: f32,
     checker: Option<TextureId>,
 }
 
@@ -25,14 +24,14 @@ impl Preview {
         Self {
             renderer: None,
             draw_list: DrawList::new(),
-            time: 0.0,
             checker: None,
         }
     }
 }
 
 impl App for Preview {
-    fn start(&mut self, window: Arc<Window>) {
+    fn start(&mut self, platform: &mut Platform) {
+        let window = platform.window.handle();
         let mut renderer = match pollster::block_on(Renderer::new(window)) {
             Ok(renderer) => renderer,
             Err(e) => return eprintln!("{e}"),
@@ -48,9 +47,18 @@ impl App for Preview {
         }
     }
 
-    fn frame(&mut self, dt: f32) {
-        self.time += dt;
-        self.scene();
+    fn frame(&mut self, platform: &mut Platform) {
+        if platform.input.pressed(Key::Escape) {
+            platform.exit();
+        }
+
+        if platform.input.pressed(Key::KeyF) {
+            let fullscreen = platform.window.fullscreen();
+
+            platform.window.set_fullscreen(!fullscreen);
+        }
+
+        self.scene(platform);
 
         if let Some(renderer) = &mut self.renderer
             && let Err(e) = renderer.render(&self.draw_list)
@@ -61,7 +69,8 @@ impl App for Preview {
 }
 
 impl Preview {
-    fn scene(&mut self) {
+    fn scene(&mut self, platform: &Platform) {
+        let time = platform.time.elapsed as f32;
         let list = &mut self.draw_list;
 
         list.clear();
@@ -73,26 +82,26 @@ impl Preview {
             ..Default::default()
         });
         list.push(Rect {
-            position: Vec2::new(200.0 + self.time.sin() * 150.0, 300.0),
+            position: Vec2::new(200.0 + time.sin() * 150.0, 300.0),
             size: Vec2::new(80.0, 80.0),
             color: Color::rgba(0.3, 0.7, 1.0, 0.8),
             ..Default::default()
         });
         list.push(Line {
             start: Vec2::new(100.0, 450.0),
-            end: Vec2::new(300.0, 400.0 + self.time.cos() * 50.0),
+            end: Vec2::new(300.0, 400.0 + time.cos() * 50.0),
             thickness: 4.0,
             color: Color::WHITE,
         });
         list.push(Circle {
-            center: Vec2::new(500.0, 400.0),
+            center: platform.input.mouse,
             radius: 60.0,
             color: Color::rgb(0.4, 0.9, 0.5),
         });
 
         if let Some(checker) = self.checker {
             list.push(Sprite {
-                rotation: self.time,
+                rotation: time,
                 ..Sprite::new(
                     checker,
                     Vec2::new(400.0, 80.0),

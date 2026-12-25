@@ -362,6 +362,7 @@ version = "0.1.0"
 name = "engine-platform"
 version = "0.1.0"
 dependencies = [
+ "engine-common",
  "winit",
 ]
 

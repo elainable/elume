@@ -1,18 +1,21 @@
 use std::sync::Arc;
-use std::time::Instant;
 
 use winit::application::ApplicationHandler;
-use winit::event::WindowEvent;
-use winit::event_loop::ActiveEventLoop;
+use winit::event::{StartCause, WindowEvent};
+use winit::event_loop::{ActiveEventLoop, ControlFlow};
 use winit::window::{Window, WindowId};
 
-use crate::platform::App;
+use crate::platform::platform_error::PlatformError;
+use crate::platform::platform_input::PlatformInput;
+use crate::platform::platform_time::PlatformTime;
+use crate::platform::platform_window::PlatformWindow;
+use crate::platform::{App, Platform};
 
 pub struct PlatformRunner<A: App> {
     app: A,
     title: String,
-    window: Option<Arc<Window>>,
-    last_frame: Instant,
+    platform: Option<Platform>,
+    error: Option<PlatformError>,
 }
 
 impl<A: App> PlatformRunner<A> {
@@ -20,15 +23,43 @@ impl<A: App> PlatformRunner<A> {
         Self {
             app,
             title: title.to_string(),
-            window: None,
-            last_frame: Instant::now(),
+            platform: None,
+            error: None,
+        }
+    }
+
+    pub fn finish(self) -> Result<(), PlatformError> {
+        self.error.map_or(Ok(()), Err)
+    }
+
+    fn frame(&mut self, event_loop: &ActiveEventLoop) {
+        let Some(platform) = &mut self.platform else {
+            return;
+        };
+
+        platform.time.tick();
+        self.app.frame(platform);
+        platform.input.end_frame();
+
+        if platform.exit {
+            return event_loop.exit();
+        }
+
+        match platform.time.next_frame() {
+            Some(next) => {
+                event_loop.set_control_flow(ControlFlow::WaitUntil(next));
+            }
+            None => {
+                event_loop.set_control_flow(ControlFlow::Wait);
+                platform.window.request_redraw();
+            }
         }
     }
 }
 
 impl<A: App> ApplicationHandler for PlatformRunner<A> {
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
-        if self.window.is_some() {
+        if self.platform.is_some() {
             return;
         }
 
@@ -36,16 +67,29 @@ impl<A: App> ApplicationHandler for PlatformRunner<A> {
         let window = match event_loop.create_window(attributes) {
             Ok(window) => Arc::new(window),
             Err(e) => {
-                eprintln!("cannot create window: {e}");
-                event_loop.exit();
-                return;
+                self.error = Some(PlatformError::CreateWindow(e));
+                return event_loop.exit();
             }
         };
+        let mut platform = Platform {
+            window: PlatformWindow::new(window),
+            time: PlatformTime::new(),
+            input: PlatformInput::default(),
+            exit: false,
+        };
 
-        self.app.start(window.clone());
-        self.last_frame = Instant::now();
-        window.request_redraw();
-        self.window = Some(window);
+        self.app.start(&mut platform);
+        platform.time.restart();
+        platform.window.request_redraw();
+        self.platform = Some(platform);
+    }
+
+    fn new_events(&mut self, _: &ActiveEventLoop, cause: StartCause) {
+        if let StartCause::ResumeTimeReached { .. } = cause
+            && let Some(platform) = &self.platform
+        {
+            platform.window.request_redraw();
+        }
     }
 
     fn window_event(
@@ -59,19 +103,14 @@ impl<A: App> ApplicationHandler for PlatformRunner<A> {
             WindowEvent::Resized(size) => {
                 self.app.resize(size.width, size.height);
             }
-            WindowEvent::RedrawRequested => {
-                let now = Instant::now();
-                let dt = (now - self.last_frame).as_secs_f32();
+            WindowEvent::RedrawRequested => self.frame(event_loop),
+            event => {
+                if let Some(platform) = &mut self.platform {
+                    let scale = platform.window.scale();
 
-                self.last_frame = now;
-                self.app.frame(dt);
-
-                // 바로 다음 프레임을 요청하고 속도는 vsync에 맡긴다
-                if let Some(window) = &self.window {
-                    window.request_redraw();
+                    platform.input.handle(&event, scale);
                 }
             }
-            _ => {}
         }
     }
 }

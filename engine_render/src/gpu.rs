@@ -26,10 +26,11 @@ pub(crate) struct Gpu {
 impl Gpu {
     pub async fn new(window: Arc<Window>) -> Result<Self, GpuError> {
         let size = window.inner_size();
-        let instance =
-            Instance::new(InstanceDescriptor::new_with_display_handle(
-                Box::new(window.clone()),
-            ));
+        let instance = Instance::new(
+            InstanceDescriptor::new_with_display_handle_from_env(Box::new(
+                window.clone(),
+            )),
+        );
 
         let surface = instance.create_surface(window)?;
         let adapter = instance
