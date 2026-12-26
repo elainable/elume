@@ -180,7 +180,13 @@ pub fn module(lua: &Lua, state: &Shared) -> mlua::Result<Table> {
     gfx.set(
         "text",
         function(lua, state, |s, (font, text, x, y, size): TextArgs| {
-            let scale = s.window()?.scale() as f32;
+            let zoom = s.draw_list.transform.scale.abs();
+
+            if zoom == 0.0 {
+                return Ok(());
+            }
+
+            let scale = s.window()?.scale() as f32 * zoom;
             let color = s.color;
             let text = s.fonts[font.0].text(
                 &text,
