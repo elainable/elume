@@ -1,10 +1,20 @@
 const PADDING: u32 = 1;
 
-#[derive(Debug, Clone, Copy, Default)]
+#[derive(Debug, Clone, Copy)]
 pub struct AtlasShelf {
     x: u32,
     y: u32,
     height: u32,
+}
+
+impl Default for AtlasShelf {
+    fn default() -> Self {
+        Self {
+            x: PADDING,
+            y: PADDING,
+            height: 0,
+        }
+    }
 }
 
 impl AtlasShelf {
@@ -14,13 +24,13 @@ impl AtlasShelf {
         width: u32,
         height: u32,
     ) -> Option<(u32, u32)> {
-        if self.x + width > size {
-            self.x = 0;
+        if self.x + width + PADDING > size {
+            self.x = PADDING;
             self.y += self.height + PADDING;
             self.height = 0;
         }
 
-        if width > size || self.y + height > size {
+        if width + PADDING * 2 > size || self.y + height + PADDING > size {
             return None;
         }
 

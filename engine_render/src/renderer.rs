@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use wgpu::FilterMode;
 use winit::window::Window;
 
 use engine_common::vector::Vec2;
@@ -59,7 +60,13 @@ impl Renderer {
         height: u32,
         rgba: &[u8],
     ) -> Option<TextureId> {
-        self.textures.create(&self.gpu, width, height, rgba)
+        self.textures.create(
+            &self.gpu,
+            width,
+            height,
+            rgba,
+            FilterMode::Nearest,
+        )
     }
 
     /// Reads a TrueType or OpenType font. `None` if `bytes` is neither.
@@ -68,9 +75,13 @@ impl Renderer {
             fontdue::Font::from_bytes(bytes, fontdue::FontSettings::default())
                 .ok()?;
         let blank = vec![0; (ATLAS_SIZE * ATLAS_SIZE * 4) as usize];
-        let texture = self
-            .textures
-            .create(&self.gpu, ATLAS_SIZE, ATLAS_SIZE, &blank)?;
+        let texture = self.textures.create(
+            &self.gpu,
+            ATLAS_SIZE,
+            ATLAS_SIZE,
+            &blank,
+            FilterMode::Linear,
+        )?;
 
         Some(Font::new(face, texture))
     }

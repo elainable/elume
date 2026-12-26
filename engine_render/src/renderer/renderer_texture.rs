@@ -1,4 +1,6 @@
-use wgpu::{BindGroup, BindGroupLayout, BindingResource, Sampler, Texture};
+use wgpu::{
+    BindGroup, BindGroupLayout, BindingResource, FilterMode, Sampler, Texture,
+};
 
 use engine_common::vector::Vec2;
 
@@ -7,19 +9,22 @@ use crate::texture::TextureId;
 
 pub struct TextureStore {
     layout: BindGroupLayout,
-    sampler: Sampler,
+    nearest: Sampler,
+    linear: Sampler,
     white: (Texture, BindGroup),
     textures: Vec<(Texture, BindGroup)>,
 }
 
 impl TextureStore {
     pub fn new(gpu: &Gpu, layout: BindGroupLayout) -> Self {
-        let sampler = gpu.sampler();
-        let white = bind(gpu, &layout, &sampler, 1, 1, &[255; 4]);
+        let nearest = gpu.sampler(FilterMode::Nearest);
+        let linear = gpu.sampler(FilterMode::Linear);
+        let white = bind(gpu, &layout, &nearest, 1, 1, &[255; 4]);
 
         Self {
             layout,
-            sampler,
+            nearest,
+            linear,
             white,
             textures: Vec::new(),
         }
@@ -31,6 +36,7 @@ impl TextureStore {
         width: u32,
         height: u32,
         rgba: &[u8],
+        filter: FilterMode,
     ) -> Option<TextureId> {
         let pixels = width as usize * height as usize;
 
@@ -43,10 +49,15 @@ impl TextureStore {
             size: Vec2::new(width as f32, height as f32),
         };
 
+        let sampler = match filter {
+            FilterMode::Nearest => &self.nearest,
+            FilterMode::Linear => &self.linear,
+        };
+
         self.textures.push(bind(
             gpu,
             &self.layout,
-            &self.sampler,
+            sampler,
             width,
             height,
             rgba,

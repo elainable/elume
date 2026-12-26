@@ -47,10 +47,10 @@ impl Gpu {
         );
     }
 
-    pub fn sampler(&self) -> Sampler {
+    pub fn sampler(&self, filter: FilterMode) -> Sampler {
         self.device.create_sampler(&SamplerDescriptor {
-            mag_filter: FilterMode::Nearest,
-            min_filter: FilterMode::Nearest,
+            mag_filter: filter,
+            min_filter: filter,
             ..Default::default()
         })
     }

@@ -61,20 +61,19 @@ impl Font {
             let glyph = self.atlas.glyph(&self.face, c, px);
 
             if glyph.size.x > 0.0 {
+                let border = Vec2::new(1.0, 1.0);
                 let corner = Vec2::new(
                     origin.x + pen.x.round() + glyph.offset.x,
                     origin.y + pen.y - glyph.offset.y,
-                );
+                ) - border;
+                let size = glyph.size + border * 2.0;
 
                 quads.push(Quad {
                     color,
                     texture: Some(atlas),
-                    uv_position: glyph.atlas_position / atlas.size,
-                    uv_size: glyph.size / atlas.size,
-                    ..Quad::new(
-                        corner * (1.0 / scale),
-                        glyph.size * (1.0 / scale),
-                    )
+                    uv_position: (glyph.atlas_position - border) / atlas.size,
+                    uv_size: size / atlas.size,
+                    ..Quad::new(corner * (1.0 / scale), size * (1.0 / scale))
                 });
             }
 
