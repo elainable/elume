@@ -11,6 +11,7 @@ use engine_platform::platform::platform_input::PlatformInput;
 use engine_platform::platform::platform_time::PlatformTime;
 use engine_platform::platform::platform_window::PlatformWindow;
 use engine_render::draw::DrawList;
+use engine_render::draw::draw_transform::Transform;
 use engine_render::font::Font;
 use engine_render::gpu::gpu_error::GpuError;
 use engine_render::renderer::Renderer;
@@ -26,6 +27,7 @@ pub struct ElumeState {
     pub window: Option<PlatformWindow>,
     pub renderer: Option<Renderer>,
     pub fonts: Vec<Font>,
+    pub transforms: Vec<Transform>,
     pub root: PathBuf,
     pub exit: bool,
 }
@@ -33,6 +35,7 @@ pub struct ElumeState {
 impl ElumeState {
     pub fn lend(&mut self, platform: &mut Platform) {
         self.draw_list.clear();
+        self.transforms.clear();
         self.input = mem::take(&mut platform.input);
         self.time = platform.time;
     }

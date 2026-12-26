@@ -54,7 +54,8 @@ function gfx.layer(layer: number) end
 
 --[=[
 	Hides what is drawn after it outside a rectangle. Call it with nothing to stop.
-	Clips do not nest: a new one replaces the last.
+	Clips do not nest: a new one replaces the last. The rectangle is in screen
+	pixels; transforms do not move it.
 
 	@param x number? -- left
 	@param y number? -- top
@@ -62,6 +63,39 @@ function gfx.layer(layer: number) end
 	@param height number?
 ]=]
 function gfx.clip(x: number?, y: number?, width: number?, height: number?) end
+
+--[=[
+	Saves the current transform, to bring it back with `gfx.pop`.
+	The transform resets every frame.
+]=]
+function gfx.push() end
+
+--[=[
+	Brings back the transform saved by the last `gfx.push`.
+]=]
+function gfx.pop() end
+
+--[=[
+	Moves what is drawn after it, along the current rotation and scale.
+
+	@param x number
+	@param y number
+]=]
+function gfx.translate(x: number, y: number) end
+
+--[=[
+	Turns what is drawn after it clockwise around the current origin.
+
+	@param angle number -- radians
+]=]
+function gfx.rotate(angle: number) end
+
+--[=[
+	Scales what is drawn after it from the current origin, the same on both axes.
+
+	@param factor number
+]=]
+function gfx.scale(factor: number) end
 
 --[=[
 	Draws a rectangle, with rounded corners if `radius` is given.

@@ -77,6 +77,44 @@ pub fn module(lua: &Lua, state: &Shared) -> mlua::Result<Table> {
         })?,
     )?;
     gfx.set(
+        "push",
+        function(lua, state, |s, ()| {
+            s.transforms.push(s.draw_list.transform);
+            Ok(())
+        })?,
+    )?;
+    gfx.set(
+        "pop",
+        function(lua, state, |s, ()| {
+            s.draw_list.transform = s.transforms.pop().ok_or_else(|| {
+                mlua::Error::runtime("gfx.pop without a gfx.push")
+            })?;
+            Ok(())
+        })?,
+    )?;
+    gfx.set(
+        "translate",
+        function(lua, state, |s, (x, y): (f32, f32)| {
+            s.draw_list.transform =
+                s.draw_list.transform.translate(Vec2::new(x, y));
+            Ok(())
+        })?,
+    )?;
+    gfx.set(
+        "rotate",
+        function(lua, state, |s, angle: f32| {
+            s.draw_list.transform = s.draw_list.transform.rotate(angle);
+            Ok(())
+        })?,
+    )?;
+    gfx.set(
+        "scale",
+        function(lua, state, |s, factor: f32| {
+            s.draw_list.transform = s.draw_list.transform.scale(factor);
+            Ok(())
+        })?,
+    )?;
+    gfx.set(
         "rect",
         function(lua, state, |s, (x, y, w, h, rotation, radius): RectArgs| {
             let color = s.color;

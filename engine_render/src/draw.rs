@@ -4,6 +4,7 @@ use engine_common::color::Color;
 
 use crate::draw::draw_clip::Clip;
 use crate::draw::draw_quad::{Quad, QuadDraw};
+use crate::draw::draw_transform::Transform;
 
 pub mod draw_circle;
 pub mod draw_clip;
@@ -12,6 +13,7 @@ pub mod draw_quad;
 pub mod draw_rect;
 pub mod draw_sprite;
 pub mod draw_text;
+pub mod draw_transform;
 
 /// What to draw in one frame. [`clear`](Self::clear) and refill it every frame.
 ///
@@ -23,6 +25,8 @@ pub struct DrawList {
     pub layer: i32,
     /// Applies to the items pushed while it is set
     pub clip: Option<Clip>,
+    /// Applies to the items pushed while it is set
+    pub transform: Transform,
     layers: BTreeMap<i32, Vec<Quad>>,
 }
 
@@ -32,11 +36,13 @@ impl DrawList {
             background: Color::BLACK,
             layer: 0,
             clip: None,
+            transform: Transform::IDENTITY,
             layers: BTreeMap::new(),
         }
     }
 
-    /// Adds an item to the current `layer`, clipped by the current `clip`.
+    /// Adds an item to the current `layer`, moved by the current `transform`
+    /// and clipped by the current `clip`. The clip is not transformed.
     pub fn push(&mut self, item: impl QuadDraw) {
         let quads = self.layers.entry(self.layer).or_default();
         let start = quads.len();
@@ -44,14 +50,19 @@ impl DrawList {
         item.quads(quads);
 
         for quad in &mut quads[start..] {
+            if self.transform != Transform::IDENTITY {
+                self.transform.apply(quad);
+            }
+
             quad.clip = self.clip;
         }
     }
 
-    /// Removes all items and resets `layer` to 0 and `clip` to `None`. `background` stays.
+    /// Removes all items and resets `layer`, `clip` and `transform`. `background` stays.
     pub fn clear(&mut self) {
         self.layer = 0;
         self.clip = None;
+        self.transform = Transform::IDENTITY;
         self.layers.clear();
     }
 
