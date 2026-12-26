@@ -16,6 +16,7 @@ use crate::elume::elume_state::{Shared, function};
 
 mod gfx_font;
 mod gfx_image;
+mod gfx_system_font;
 
 type Rgba = (f32, f32, f32, Option<f32>);
 type RectArgs = (f32, f32, f32, f32, Option<f32>, Option<f32>);
@@ -120,13 +121,18 @@ pub fn module(lua: &Lua, state: &Shared) -> mlua::Result<Table> {
 
     gfx.set(
         "font",
-        function(lua, state, |s, path: String| {
-            let file = s.root.join(&path);
-            let bytes = fs::read(&file).map_err(|e| {
-                mlua::Error::runtime(format!("cannot read {path}: {e}"))
-            })?;
+        function(lua, state, |s, path: Option<String>| {
+            let bytes = match &path {
+                Some(path) => fs::read(s.root.join(path)).map_err(|e| {
+                    mlua::Error::runtime(format!("cannot read {path}: {e}"))
+                })?,
+                None => gfx_system_font::read().ok_or_else(|| {
+                    mlua::Error::runtime("no system font found, pass a path")
+                })?,
+            };
+            let name = path.as_deref().unwrap_or("the system font");
             let font = s.renderer()?.font(&bytes).ok_or_else(|| {
-                mlua::Error::runtime(format!("{path} is not a font"))
+                mlua::Error::runtime(format!("{name} is not a font"))
             })?;
 
             s.fonts.push(font);

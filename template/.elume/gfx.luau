@@ -97,11 +97,12 @@ function gfx.line(x1: number, y1: number, x2: number, y2: number, thickness: num
 
 --[=[
 	Loads a TrueType or OpenType font. The path is relative to the project folder.
+	Without a path, loads the system's default font.
 
-	@param path string
+	@param path string? -- defaults to the system font
 	@return Font
 ]=]
-function gfx.font(path: string): Font end
+function gfx.font(path: string?): Font end
 
 --[=[
 	Draws text in the current color. `\n` starts a new line.

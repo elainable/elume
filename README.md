@@ -111,8 +111,8 @@ return {
 Coordinates are logical pixels, (0, 0) at the top left with y growing down.
 Colors are sRGB from 0 to 1. Keys are physical positions, so `"w"` is the same
 key on every keyboard layout. Fonts and images are files in the project,
-loaded with `gfx.font("font.ttf")` and `gfx.image("player.png")`; the engine
-ships no font. The full API with docs is in
+loaded with `gfx.font("font.ttf")` and `gfx.image("player.png")`. `gfx.font()`
+with no path loads the system's default font. The full API with docs is in
 `.elume/` of a new project.
 
 ## require
