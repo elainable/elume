@@ -398,7 +398,7 @@ checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
 
 [[package]]
 name = "elume"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "engine-common",
  "engine-platform",
@@ -410,11 +410,11 @@ dependencies = [
 
 [[package]]
 name = "engine-common"
-version = "0.1.4"
+version = "0.1.5"
 
 [[package]]
 name = "engine-platform"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "engine-common",
  "winit",
@@ -422,7 +422,7 @@ dependencies = [
 
 [[package]]
 name = "engine-render"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "bytemuck",
  "engine-common",
