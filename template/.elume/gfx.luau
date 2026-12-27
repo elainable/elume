@@ -98,7 +98,8 @@ function gfx.rotate(angle: number) end
 function gfx.scale(factor: number) end
 
 --[=[
-	Draws a rectangle, with rounded corners if `radius` is given.
+	Draws a rectangle, with rounded corners if `radius` is given, and only its
+	outline if `stroke` is given.
 
 	@param x number -- left before rotation
 	@param y number -- top before rotation
@@ -106,8 +107,17 @@ function gfx.scale(factor: number) end
 	@param height number
 	@param rotation number? -- clockwise around the center, radians
 	@param radius number? -- corner radius, defaults to 0
+	@param stroke number? -- outline width inside the rectangle, 0 fills it
 ]=]
-function gfx.rect(x: number, y: number, width: number, height: number, rotation: number?, radius: number?) end
+function gfx.rect(
+	x: number,
+	y: number,
+	width: number,
+	height: number,
+	rotation: number?,
+	radius: number?,
+	stroke: number?
+) end
 
 --[=[
 	Draws a circle with a one pixel soft edge.

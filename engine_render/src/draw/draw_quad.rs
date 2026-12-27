@@ -22,6 +22,8 @@ pub struct Quad {
     pub shape: QuadShape,
     /// Corner radius of a `Rect` shape, logical pixels
     pub radius: f32,
+    /// Outline width of a `Rect` shape, logical pixels; 0 fills it
+    pub stroke: f32,
     pub clip: Option<Clip>,
 }
 
@@ -45,6 +47,7 @@ impl Quad {
             uv_size: Vec2::new(1.0, 1.0),
             shape: QuadShape::Rect,
             radius: 0.0,
+            stroke: 0.0,
             clip: None,
         }
     }

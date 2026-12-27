@@ -63,6 +63,7 @@ impl Transform {
         quad.position = center - quad.size * 0.5;
         quad.rotation += self.rotation + flip;
         quad.radius *= self.scale.abs();
+        quad.stroke *= self.scale.abs();
     }
 }
 

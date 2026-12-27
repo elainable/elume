@@ -19,7 +19,8 @@ struct Instance {
     @location(5) rotation: f32,
     @location(6) shape: u32,
     @location(7) radius: f32,
-    @location(8) clip: vec4<f32>,
+    @location(8) stroke: f32,
+    @location(9) clip: vec4<f32>,
 };
 
 struct Fragment {
@@ -32,6 +33,7 @@ struct Fragment {
     @location(5) @interpolate(flat) size: vec2<f32>,
     @location(6) @interpolate(flat) radius: f32,
     @location(7) @interpolate(flat) bounds: vec4<f32>,
+    @location(8) @interpolate(flat) stroke: f32,
 };
 
 @group(0) @binding(0) var<uniform> screen: Screen;
@@ -67,6 +69,7 @@ fn vs_main(@builtin(vertex_index) index: u32, quad: Instance) -> Fragment {
     out.size = quad.size;
     out.radius = quad.radius;
     out.bounds = quad.clip;
+    out.stroke = quad.stroke;
     return out;
 }
 
@@ -80,12 +83,15 @@ fn fs_main(in: Fragment) -> @location(0) vec4<f32> {
 
     let half = in.size * 0.5;
     let rounded_edge = rounded_distance((in.local - 0.5) * in.size, half, in.radius);
-    let rounded = clamp(0.5 - rounded_edge / fwidth(rounded_edge), 0.0, 1.0);
+    let rounded_width = fwidth(rounded_edge);
+    let rounded = clamp(0.5 - rounded_edge / rounded_width, 0.0, 1.0);
+    let hollow = clamp(0.5 + (rounded_edge + in.stroke) / rounded_width, 0.0, 1.0);
 
     let inside = all(in.pixel >= in.bounds.xy) && all(in.pixel < in.bounds.zw);
 
     color.a *= select(1.0, ellipse, in.shape == SHAPE_ELLIPSE);
     color.a *= select(1.0, rounded, in.shape == SHAPE_RECT && in.radius > 0.0);
+    color.a *= select(1.0, hollow, in.shape == SHAPE_RECT && in.stroke > 0.0);
     color.a *= select(0.0, 1.0, inside);
     return color;
 }

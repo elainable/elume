@@ -19,7 +19,7 @@ mod gfx_image;
 mod gfx_system_font;
 
 type Rgba = (f32, f32, f32, Option<f32>);
-type RectArgs = (f32, f32, f32, f32, Option<f32>, Option<f32>);
+type RectArgs = (f32, f32, f32, f32, Option<f32>, Option<f32>, Option<f32>);
 type TextArgs = (UserDataRef<GfxFont>, String, f32, f32, f32);
 type MeasureArgs = (UserDataRef<GfxFont>, String, f32);
 type RegionArgs = (UserDataRef<GfxImage>, f32, f32, f32, f32);
@@ -116,18 +116,23 @@ pub fn module(lua: &Lua, state: &Shared) -> mlua::Result<Table> {
     )?;
     gfx.set(
         "rect",
-        function(lua, state, |s, (x, y, w, h, rotation, radius): RectArgs| {
-            let color = s.color;
+        function(
+            lua,
+            state,
+            |s, (x, y, w, h, rotation, radius, stroke): RectArgs| {
+                let color = s.color;
 
-            s.draw_list.push(Rect {
-                position: Vec2::new(x, y),
-                size: Vec2::new(w, h),
-                rotation: rotation.unwrap_or(0.0),
-                color,
-                radius: radius.unwrap_or(0.0),
-            });
-            Ok(())
-        })?,
+                s.draw_list.push(Rect {
+                    position: Vec2::new(x, y),
+                    size: Vec2::new(w, h),
+                    rotation: rotation.unwrap_or(0.0),
+                    color,
+                    radius: radius.unwrap_or(0.0),
+                    stroke: stroke.unwrap_or(0.0),
+                });
+                Ok(())
+            },
+        )?,
     )?;
     gfx.set(
         "circle",

@@ -17,11 +17,12 @@ pub struct QuadInstance {
     rotation: f32,
     shape: u32,
     radius: f32,
+    stroke: f32,
     clip: [f32; 4],
 }
 
 impl QuadInstance {
-    const ATTRIBUTES: [VertexAttribute; 9] = wgpu::vertex_attr_array![
+    const ATTRIBUTES: [VertexAttribute; 10] = wgpu::vertex_attr_array![
         0 => Float32x2,
         1 => Float32x2,
         2 => Float32x2,
@@ -30,7 +31,8 @@ impl QuadInstance {
         5 => Float32,
         6 => Uint32,
         7 => Float32,
-        8 => Float32x4,
+        8 => Float32,
+        9 => Float32x4,
     ];
 
     pub fn layout() -> VertexBufferLayout<'static> {
@@ -53,6 +55,7 @@ impl From<&Quad> for QuadInstance {
             rotation: quad.rotation,
             shape: quad.shape as u32,
             radius: quad.radius,
+            stroke: quad.stroke,
             clip: quad.clip.map_or(UNCLIPPED, bounds),
         }
     }
