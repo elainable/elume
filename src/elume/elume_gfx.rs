@@ -62,10 +62,13 @@ pub fn module(lua: &Lua, state: &Shared) -> mlua::Result<Table> {
         "clip",
         function(lua, state, |s, args: ClipArgs| {
             s.draw_list.clip = match args {
-                (Some(x), Some(y), Some(w), Some(h)) => Some(Clip {
-                    position: Vec2::new(x, y),
-                    size: Vec2::new(w, h),
-                }),
+                (Some(x), Some(y), Some(w), Some(h)) => {
+                    Some(s.draw_list.transform.clip(Clip {
+                        position: Vec2::new(x, y),
+                        size: Vec2::new(w, h),
+                        rotation: 0.0,
+                    }))
+                }
                 (None, None, None, None) => None,
                 _ => {
                     return Err(mlua::Error::runtime(

@@ -2,6 +2,7 @@ use std::f32::consts::PI;
 
 use engine_common::vector::Vec2;
 
+use crate::draw::draw_clip::Clip;
 use crate::draw::draw_quad::Quad;
 
 /// Moves, turns and scales the items pushed while it is set.
@@ -53,6 +54,18 @@ impl Transform {
 
         self.translation
             + Vec2::new(v.x * cos - v.y * sin, v.x * sin + v.y * cos)
+    }
+
+    /// Where `clip` lands on the screen.
+    pub fn clip(self, clip: Clip) -> Clip {
+        let center = self.point(clip.position + clip.size * 0.5);
+        let size = clip.size * self.scale.abs();
+
+        Clip {
+            position: center - size * 0.5,
+            size,
+            rotation: clip.rotation + self.rotation,
+        }
     }
 
     pub(crate) fn apply(self, quad: &mut Quad) {

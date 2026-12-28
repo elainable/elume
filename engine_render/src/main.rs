@@ -124,6 +124,7 @@ impl Preview {
         list.clip = Some(Clip {
             position: Vec2::new(600.0, 300.0),
             size: Vec2::new(200.0, 150.0),
+            ..Default::default()
         });
         list.push(Rect {
             position: Vec2::new(600.0, 300.0),

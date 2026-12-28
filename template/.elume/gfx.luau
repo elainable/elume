@@ -54,8 +54,9 @@ function gfx.layer(layer: number) end
 
 --[=[
 	Hides what is drawn after it outside a rectangle. Call it with nothing to stop.
-	Clips do not nest: a new one replaces the last. The rectangle is in screen
-	pixels; transforms do not move it.
+	Clips do not nest: a new one replaces the last. The rectangle goes through
+	the transform set when it is called, so it can turn; transforms set after
+	it do not move it.
 
 	@param x number? -- left
 	@param y number? -- top
