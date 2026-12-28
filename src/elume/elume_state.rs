@@ -3,6 +3,7 @@ use std::mem;
 use std::path::PathBuf;
 use std::rc::Rc;
 
+use arboard::Clipboard;
 use mlua::{FromLuaMulti, Function, IntoLuaMulti, Lua};
 
 use engine_common::color::Color;
@@ -30,6 +31,7 @@ pub struct ElumeState {
     pub transforms: Vec<Transform>,
     pub root: PathBuf,
     pub exit: bool,
+    pub clipboard: Option<Clipboard>,
 }
 
 impl ElumeState {
@@ -65,6 +67,16 @@ impl ElumeState {
         }
 
         renderer.render(&self.draw_list)
+    }
+
+    /// Kept open, since on Linux copied text lives only as long as it does.
+    pub fn clipboard(&mut self) -> mlua::Result<&mut Clipboard> {
+        if self.clipboard.is_none() {
+            self.clipboard =
+                Some(Clipboard::new().map_err(mlua::Error::external)?);
+        }
+
+        Ok(self.clipboard.as_mut().expect("opened above"))
     }
 
     pub fn window(&self) -> mlua::Result<&PlatformWindow> {

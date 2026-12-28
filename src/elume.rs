@@ -14,6 +14,7 @@ use crate::elume::elume_require::ElumeRequire;
 use crate::elume::elume_scheduler::ElumeScheduler;
 use crate::elume::elume_state::{ElumeState, Shared};
 
+mod elume_clipboard;
 mod elume_config;
 mod elume_error;
 mod elume_gfx;
@@ -126,6 +127,7 @@ fn modules(
 ) -> mlua::Result<Table> {
     let modules = lua.create_table()?;
 
+    modules.set("clipboard", elume_clipboard::module(lua, state)?)?;
     modules.set("gfx", elume_gfx::module(lua, state)?)?;
     modules.set("input", elume_input::module(lua, state)?)?;
     modules.set("task", scheduler.task.clone())?;

@@ -5,6 +5,7 @@
 	so these files never run.
 ]=]
 return {
+	clipboard = require("@self/clipboard"),
 	gfx = require("@self/gfx"),
 	input = require("@self/input"),
 	task = require("@self/task"),

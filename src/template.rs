@@ -2,12 +2,16 @@ use std::fs;
 use std::io::{self, ErrorKind};
 use std::path::Path;
 
-const FILES: [(&str, &str); 8] = [
+const FILES: [(&str, &str); 9] = [
     (".config.luau", include_str!("../template/.config.luau")),
     ("main.luau", include_str!("../template/main.luau")),
     (
         ".elume/init.luau",
         include_str!("../template/.elume/init.luau"),
+    ),
+    (
+        ".elume/clipboard.luau",
+        include_str!("../template/.elume/clipboard.luau"),
     ),
     (
         ".elume/gfx.luau",

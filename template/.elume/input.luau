@@ -108,6 +108,15 @@ function input.down(key: Key): boolean end
 function input.pressed(key: Key): boolean end
 
 --[=[
+	Whether the key went down this frame, or repeated while held.
+	Use it for keys that act again when held, like backspace or arrows.
+
+	@param key Key
+	@return boolean
+]=]
+function input.repeated(key: Key): boolean end
+
+--[=[
 	Whether the key went up this frame.
 
 	@param key Key
@@ -156,10 +165,30 @@ function input.mouse(): (number, number) end
 function input.wheel(): (number, number) end
 
 --[=[
-	The text typed this frame.
+	The text typed this frame, with what the IME committed and without
+	control characters like backspace or enter.
 
 	@return string
 ]=]
 function input.text(): string end
+
+--[=[
+	What the IME is still composing, like a Hangul syllable before it is done.
+	Stays until the IME commits it to `input.text` or is turned off.
+
+	@return string
+]=]
+function input.composition(): string end
+
+--[=[
+	Turns the IME on, with its candidate window near the rectangle, or off when
+	called with nothing. It is off at start, so keys do not compose in games.
+
+	@param x number? -- left, logical pixels
+	@param y number? -- top
+	@param width number?
+	@param height number?
+]=]
+function input.ime(x: number?, y: number?, width: number?, height: number?) end
 
 return input

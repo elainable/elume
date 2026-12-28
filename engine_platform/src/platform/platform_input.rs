@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use winit::event::{ElementState, MouseScrollDelta, WindowEvent};
+use winit::event::{ElementState, Ime, MouseScrollDelta, WindowEvent};
 use winit::keyboard::PhysicalKey;
 
 use engine_common::vector::Vec2;
@@ -13,16 +13,21 @@ const PIXELS_PER_LINE: f32 = 16.0;
 /// Keyboard and mouse state for this frame.
 ///
 /// Keys are physical positions, independent of the keyboard layout.
-/// `pressed`, `released`, `wheel` and `text` hold only what happened this frame.
+/// `pressed`, `repeated`, `released`, `wheel` and `text` hold only what
+/// happened this frame.
 #[derive(Default)]
 pub struct PlatformInput {
     /// Logical pixels
     pub mouse: Vec2,
     /// Lines
     pub wheel: Vec2,
+    /// Typed or committed by the IME, without control characters
     pub text: String,
+    /// What the IME is still composing, kept until it commits
+    pub composition: String,
     keys_down: HashSet<Key>,
     keys_pressed: HashSet<Key>,
+    keys_repeated: HashSet<Key>,
     keys_released: HashSet<Key>,
     buttons_down: HashSet<MouseButton>,
     buttons_pressed: HashSet<MouseButton>,
@@ -36,6 +41,11 @@ impl PlatformInput {
 
     pub fn pressed(&self, key: Key) -> bool {
         self.keys_pressed.contains(&key)
+    }
+
+    /// Pressed this frame, or repeated by the system while held.
+    pub fn repeated(&self, key: Key) -> bool {
+        self.keys_repeated.contains(&key)
     }
 
     pub fn released(&self, key: Key) -> bool {
@@ -62,11 +72,20 @@ impl PlatformInput {
                 }
 
                 if event.state == ElementState::Pressed
+                    && self.composition.is_empty()
                     && let Some(text) = &event.text
                 {
-                    self.text.push_str(text);
+                    self.type_text(text);
                 }
             }
+            WindowEvent::Ime(Ime::Preedit(text, _)) => {
+                self.composition.clone_from(text);
+            }
+            WindowEvent::Ime(Ime::Commit(text)) => {
+                self.composition.clear();
+                self.type_text(text);
+            }
+            WindowEvent::Ime(Ime::Disabled) => self.composition.clear(),
             WindowEvent::MouseInput { state, button, .. } => {
                 self.button(*button, *state);
             }
@@ -85,6 +104,7 @@ impl PlatformInput {
 
     pub(crate) fn end_frame(&mut self) {
         self.keys_pressed.clear();
+        self.keys_repeated.clear();
         self.keys_released.clear();
         self.buttons_pressed.clear();
         self.buttons_released.clear();
@@ -97,13 +117,20 @@ impl PlatformInput {
             ElementState::Pressed if !repeat => {
                 self.keys_down.insert(key);
                 self.keys_pressed.insert(key);
+                self.keys_repeated.insert(key);
             }
-            ElementState::Pressed => {}
+            ElementState::Pressed => {
+                self.keys_repeated.insert(key);
+            }
             ElementState::Released => {
                 self.keys_down.remove(&key);
                 self.keys_released.insert(key);
             }
         }
+    }
+
+    fn type_text(&mut self, text: &str) {
+        self.text.extend(text.chars().filter(|c| !c.is_control()));
     }
 
     fn button(&mut self, button: MouseButton, state: ElementState) {

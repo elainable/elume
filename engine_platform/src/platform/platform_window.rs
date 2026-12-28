@@ -1,6 +1,8 @@
+use std::cell::Cell;
+use std::rc::Rc;
 use std::sync::Arc;
 
-use winit::dpi::LogicalSize;
+use winit::dpi::{LogicalPosition, LogicalSize};
 use winit::window::{Fullscreen, Window};
 
 use engine_common::vector::Vec2;
@@ -9,11 +11,15 @@ use engine_common::vector::Vec2;
 #[derive(Clone)]
 pub struct PlatformWindow {
     window: Arc<Window>,
+    ime: Rc<Cell<bool>>,
 }
 
 impl PlatformWindow {
     pub(crate) fn new(window: Arc<Window>) -> Self {
-        Self { window }
+        Self {
+            window,
+            ime: Rc::default(),
+        }
     }
 
     /// The winit window to hand to the renderer.
@@ -56,6 +62,23 @@ impl PlatformWindow {
 
     pub fn set_cursor_visible(&self, visible: bool) {
         self.window.set_cursor_visible(visible);
+    }
+
+    /// Turns the IME on with its candidates placed near `area`, a position
+    /// and size in logical pixels, or off with `None`.
+    pub fn set_ime(&self, area: Option<(Vec2, Vec2)>) {
+        let allowed = area.is_some();
+
+        if self.ime.replace(allowed) != allowed {
+            self.window.set_ime_allowed(allowed);
+        }
+
+        if let Some((position, size)) = area {
+            self.window.set_ime_cursor_area(
+                LogicalPosition::new(position.x, position.y),
+                LogicalSize::new(size.x, size.y),
+            );
+        }
     }
 
     pub(crate) fn request_redraw(&self) {
