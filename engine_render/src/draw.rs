@@ -3,11 +3,13 @@ use std::collections::BTreeMap;
 use engine_common::color::Color;
 
 use crate::draw::draw_clip::Clip;
+use crate::draw::draw_gradient::Gradient;
 use crate::draw::draw_quad::{Quad, QuadDraw};
 use crate::draw::draw_transform::Transform;
 
 pub mod draw_circle;
 pub mod draw_clip;
+pub mod draw_gradient;
 pub mod draw_line;
 pub mod draw_quad;
 pub mod draw_rect;
@@ -26,6 +28,8 @@ pub struct DrawList {
     /// Applies to the items pushed while it is set
     pub clip: Option<Clip>,
     /// Applies to the items pushed while it is set
+    pub gradient: Option<Gradient>,
+    /// Applies to the items pushed while it is set
     pub transform: Transform,
     layers: BTreeMap<i32, Vec<Quad>>,
 }
@@ -36,6 +40,7 @@ impl DrawList {
             background: Color::BLACK,
             layer: 0,
             clip: None,
+            gradient: None,
             transform: Transform::IDENTITY,
             layers: BTreeMap::new(),
         }
@@ -55,13 +60,16 @@ impl DrawList {
             }
 
             quad.clip = self.clip;
+            quad.gradient = self.gradient;
         }
     }
 
-    /// Removes all items and resets `layer`, `clip` and `transform`. `background` stays.
+    /// Removes all items and resets `layer`, `clip`, `gradient` and
+    /// `transform`. `background` stays.
     pub fn clear(&mut self) {
         self.layer = 0;
         self.clip = None;
+        self.gradient = None;
         self.transform = Transform::IDENTITY;
         self.layers.clear();
     }

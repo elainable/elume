@@ -45,6 +45,29 @@ function gfx.background(r: number, g: number, b: number) end
 function gfx.color(r: number, g: number, b: number, a: number?) end
 
 --[=[
+	Fades the color of each shape drawn after it into another across the shape's
+	own box, from the `gfx.color` side to this one. Call it with nothing to stop.
+	Resets every frame.
+
+	@param r number?
+	@param g number?
+	@param b number?
+	@param a number? -- defaults to 1
+	@param rotation number? -- clockwise radians; 0 runs left to right
+	@param x number? -- moves the middle of the fade, a fraction of the box
+	@param y number?
+]=]
+function gfx.gradient(
+	r: number?,
+	g: number?,
+	b: number?,
+	a: number?,
+	rotation: number?,
+	x: number?,
+	y: number?
+) end
+
+--[=[
 	Sets the layer of the shapes drawn after it. Higher layers are drawn on top.
 	Resets to 0 every frame.
 

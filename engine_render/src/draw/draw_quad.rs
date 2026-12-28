@@ -1,6 +1,7 @@
 use engine_common::vector::Vec2;
 
 use crate::draw::draw_clip::Clip;
+use crate::draw::draw_gradient::Gradient;
 use crate::texture::TextureId;
 
 /// The basic drawing unit: one rectangle on screen and how to fill it.
@@ -25,6 +26,7 @@ pub struct Quad {
     /// Outline width of a `Rect` shape, logical pixels; 0 fills it
     pub stroke: f32,
     pub clip: Option<Clip>,
+    pub gradient: Option<Gradient>,
 }
 
 /// The shape that fills a quad.
@@ -49,6 +51,7 @@ impl Quad {
             radius: 0.0,
             stroke: 0.0,
             clip: None,
+            gradient: None,
         }
     }
 }

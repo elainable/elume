@@ -22,6 +22,8 @@ struct Instance {
     @location(8) stroke: f32,
     @location(9) clip: vec4<f32>,
     @location(10) clip_rotation: f32,
+    @location(11) color_end: vec4<f32>,
+    @location(12) gradient: vec3<f32>,
 };
 
 struct Fragment {
@@ -36,6 +38,8 @@ struct Fragment {
     @location(7) @interpolate(flat) bounds: vec4<f32>,
     @location(8) @interpolate(flat) stroke: f32,
     @location(9) @interpolate(flat) clip_rotation: f32,
+    @location(10) @interpolate(flat) color_end: vec4<f32>,
+    @location(11) @interpolate(flat) gradient: vec3<f32>,
 };
 
 @group(0) @binding(0) var<uniform> screen: Screen;
@@ -73,12 +77,17 @@ fn vs_main(@builtin(vertex_index) index: u32, quad: Instance) -> Fragment {
     out.bounds = quad.clip;
     out.stroke = quad.stroke;
     out.clip_rotation = quad.clip_rotation;
+    out.color_end = quad.color_end;
+    out.gradient = quad.gradient;
     return out;
 }
 
 @fragment
 fn fs_main(in: Fragment) -> @location(0) vec4<f32> {
-    var color = textureSample(texture, texture_sampler, in.uv) * in.color;
+    let direction = vec2(cos(in.gradient.x), sin(in.gradient.x));
+    let fade = clamp(dot(in.local - 0.5 - in.gradient.yz, direction) + 0.5, 0.0, 1.0);
+    let tint = mix(in.color, in.color_end, fade);
+    var color = textureSample(texture, texture_sampler, in.uv) * tint;
 
     let distance = length(in.local * 2.0 - 1.0);
     let edge = fwidth(distance);

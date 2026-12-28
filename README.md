@@ -102,7 +102,7 @@ return {
 | Module | |
 |---|---|
 | `@elume/clipboard` | `get`, `set` |
-| `@elume/gfx` | `background`, `color`, `layer`, `clip`, `push`, `pop`, `translate`, `rotate`, `scale`, `rect`, `circle`, `line`, `font`, `text`, `measure`, `image`, `region`, `sprite` |
+| `@elume/gfx` | `background`, `color`, `gradient`, `layer`, `clip`, `push`, `pop`, `translate`, `rotate`, `scale`, `rect`, `circle`, `line`, `font`, `text`, `measure`, `image`, `region`, `sprite` |
 | `@elume/input` | `down`, `pressed`, `repeated`, `released`, `mouse_down`, `mouse_pressed`, `mouse_released`, `mouse`, `wheel`, `text`, `composition`, `ime` |
 | `@elume/task` | `spawn`, `delay`, `wait`, `cancel` |
 | `@elume/time` | `frame`, `delta`, `elapsed`, `step`, `steps`, `alpha`, `set_step`, `set_limit` |

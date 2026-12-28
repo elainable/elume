@@ -6,6 +6,7 @@ use engine_common::color::Color;
 use engine_common::vector::Vec2;
 use engine_render::draw::draw_circle::Circle;
 use engine_render::draw::draw_clip::Clip;
+use engine_render::draw::draw_gradient::Gradient;
 use engine_render::draw::draw_line::Line;
 use engine_render::draw::draw_rect::Rect;
 use engine_render::draw::draw_sprite::Sprite;
@@ -32,6 +33,15 @@ type SpriteArgs = (
     Option<f32>,
     Option<f32>,
 );
+type GradientArgs = (
+    Option<f32>,
+    Option<f32>,
+    Option<f32>,
+    Option<f32>,
+    Option<f32>,
+    Option<f32>,
+    Option<f32>,
+);
 type ClipArgs = (Option<f32>, Option<f32>, Option<f32>, Option<f32>);
 
 pub fn module(lua: &Lua, state: &Shared) -> mlua::Result<Table> {
@@ -48,6 +58,27 @@ pub fn module(lua: &Lua, state: &Shared) -> mlua::Result<Table> {
         "color",
         function(lua, state, |s, (r, g, b, a): Rgba| {
             s.color = Color::rgba(r, g, b, a.unwrap_or(1.0));
+            Ok(())
+        })?,
+    )?;
+    gfx.set(
+        "gradient",
+        function(lua, state, |s, args: GradientArgs| {
+            let (r, g, b, a, rotation, x, y) = args;
+
+            s.draw_list.gradient = match (r, g, b) {
+                (Some(r), Some(g), Some(b)) => Some(Gradient {
+                    color: Color::rgba(r, g, b, a.unwrap_or(1.0)),
+                    rotation: rotation.unwrap_or(0.0),
+                    offset: Vec2::new(x.unwrap_or(0.0), y.unwrap_or(0.0)),
+                }),
+                (None, None, None) => None,
+                _ => {
+                    return Err(mlua::Error::runtime(
+                        "gfx.gradient takes r, g and b, or nothing",
+                    ));
+                }
+            };
             Ok(())
         })?,
     )?;
